@@ -883,8 +883,9 @@
       let paceWordIndex = 0;
       let paceWordTokens = [];
       let speechUtterance = null;
-      let speechStartWordIdx = 0;
-      let lastSpokenCharIndex = 0;
+      let speechSentenceQueue = [];
+      let speechQueuePos = 0;
+      let speechSessionToken = 0;
 
       let toastTimer = null;
       let clearStepPending = false;
@@ -1518,12 +1519,43 @@
       }
 
       function stopSpeechSynthesis() {
+        speechSessionToken += 1;
+        speechSentenceQueue = [];
+        speechQueuePos = 0;
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
           }
         } catch (_) {}
         speechUtterance = null;
+      }
+
+      function unlockMobileSpeechEngine() {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.getVoices();
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          primer.rate = 1;
+          window.speechSynthesis.speak(primer);
+        } catch (_) {}
+      }
+
+      function syncPaceGuideButtons() {
+        if (els.btnPaceGuideToggle) {
+          els.btnPaceGuideToggle.textContent = paceGuideEnabled ? 'Pace Guide: On' : 'Pace Guide: Off';
+          els.btnPaceGuideToggle.setAttribute('aria-pressed', String(paceGuideEnabled));
+          els.btnPaceGuideToggle.className = paceGuideEnabled
+            ? 'rounded-lg bg-sky-500/20 px-2.5 py-1 font-mono text-xs font-semibold text-accentSoft ring-1 ring-sky-400/40 transition'
+            : 'rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink';
+        }
+        if (els.btnPaceVoiceToggle) {
+          els.btnPaceVoiceToggle.textContent = paceVoiceEnabled ? 'Voice: On' : 'Voice: Off';
+          els.btnPaceVoiceToggle.setAttribute('aria-pressed', String(paceVoiceEnabled));
+          els.btnPaceVoiceToggle.className = paceVoiceEnabled
+            ? 'rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2 py-1 font-mono text-[11px] font-semibold text-emerald-300 transition'
+            : 'rounded-lg border border-slate-800 px-2 py-1 font-mono text-[11px] font-medium text-muted transition hover:bg-panel hover:text-ink';
+        }
       }
 
       function stopPaceGuideLoop({ clearHighlight = false } = {}) {
@@ -1537,77 +1569,123 @@
         }
       }
 
-      function syncPaceGuideButtons() {
-        if (els.btnPaceGuideToggle) {
-          els.btnPaceGuideToggle.textContent = paceGuideEnabled ? 'Pace Guide: On' : 'Pace Guide: Off';
-          els.btnPaceGuideToggle.setAttribute('aria-pressed', String(paceGuideEnabled));
-          els.btnPaceGuideToggle.className = paceGuideEnabled
-            ? 'rounded-lg bg-sky-500/25 px-2.5 py-1 font-mono text-xs font-semibold text-accentSoft ring-1 ring-sky-400/50 transition'
-            : 'rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink';
-        }
-        if (els.btnPaceVoiceToggle) {
-          els.btnPaceVoiceToggle.textContent = paceVoiceEnabled ? 'Voice: On' : 'Voice: Off';
-          els.btnPaceVoiceToggle.setAttribute('aria-pressed', String(paceVoiceEnabled));
-          els.btnPaceVoiceToggle.className = paceVoiceEnabled
-            ? 'rounded-lg border border-emerald-400/50 bg-emerald-500/20 px-2 py-1 font-mono text-[11px] font-semibold text-emerald-300 transition'
-            : 'rounded-lg border border-slate-800 px-2 py-1 font-mono text-[11px] font-medium text-muted transition hover:bg-panel hover:text-ink';
-        }
-      }
+      function buildSentenceSpeechChunks(startIdx) {
+        const remaining = paceWordTokens.slice(startIdx);
+        if (remaining.length === 0) return [];
 
-      function startVoiceNarrationFrom(startIdx, targetWpm) {
-        if (!paceVoiceEnabled || !('speechSynthesis' in window)) return;
-        stopSpeechSynthesis();
+        const chunks = [];
+        let currentWords = [];
+        let chunkStartIdx = remaining[0].index;
 
-        const remainingTokens = paceWordTokens.slice(startIdx);
-        if (remainingTokens.length === 0) return;
+        remaining.forEach((tok, idx) => {
+          if (currentWords.length === 0) {
+            chunkStartIdx = tok.index;
+          }
+          currentWords.push(tok.text);
 
-        // Build clean speech string with paragraph breaks so TTS pauses naturally at sentences/paragraphs
-        let speechText = '';
-        const charToWordMap = [];
-        remainingTokens.forEach((tok, offset) => {
-          const startChar = speechText.length;
-          speechText += tok.text;
-          charToWordMap.push({ charPos: startChar, wordIdx: tok.index });
-          speechText += tok.isParagraphEnd ? '\n\n' : ' ';
+          const endsSentence = /[.!?]["'”’)]*$/.test(tok.text);
+          const isLastToken = idx === remaining.length - 1;
+          // Keep chunks <= 28 words so Android TTS engine never drops long utterances
+          if (endsSentence || tok.isParagraphEnd || currentWords.length >= 28 || isLastToken) {
+            chunks.push({
+              startWordIdx: chunkStartIdx,
+              endWordIdx: tok.index,
+              text: currentWords.join(' '),
+            });
+            currentWords = [];
+          }
         });
 
-        const utter = new SpeechSynthesisUtterance(speechText);
-        // Map target WPM (~165–175 WPM is standard 1.0x speech rate) to natural speech rate
-        const computedRate = Math.max(0.65, Math.min(2.2, Number((targetWpm / 170).toFixed(2))));
-        utter.rate = computedRate;
+        return chunks;
+      }
+
+      function speakNextSentenceChunk(sessionToken, targetWpm) {
+        if (sessionToken !== speechSessionToken) return;
+        if (!paceVoiceEnabled || !paceGuideEnabled || !swRunning) return;
+        if (speechQueuePos >= speechSentenceQueue.length) return;
+        if (!('speechSynthesis' in window)) return;
+
+        const chunk = speechSentenceQueue[speechQueuePos];
+        const utter = new SpeechSynthesisUtterance(chunk.text);
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice =
+          voices.find((v) => v.default && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          voices[0];
+        if (preferredVoice) {
+          utter.voice = preferredVoice;
+          utter.lang = preferredVoice.lang;
+        } else {
+          utter.lang = 'en-US';
+        }
+
+        // Android TTS sounds clearest and avoids dropouts between 0.7x and 1.8x
+        utter.rate = Math.max(0.7, Math.min(1.8, Number((targetWpm / 175).toFixed(2))));
         utter.pitch = 1.0;
-        speechStartWordIdx = startIdx;
-        lastSpokenCharIndex = 0;
+        utter.volume = 1.0;
+
+        // Sync visual highlight to sentence start when Android skips word-level onboundary
+        if (paceWordIndex < chunk.startWordIdx || paceWordIndex > chunk.endWordIdx) {
+          paceWordIndex = chunk.startWordIdx;
+          highlightPaceWord(paceWordIndex, { scrollIntoView: true });
+        }
 
         utter.onboundary = (event) => {
+          if (sessionToken !== speechSessionToken) return;
           if (event.name === 'word' && typeof event.charIndex === 'number') {
-            lastSpokenCharIndex = event.charIndex;
-            // Find matching token index
-            let matchedIdx = speechStartWordIdx;
-            for (let i = 0; i < charToWordMap.length; i++) {
-              if (charToWordMap[i].charPos <= event.charIndex) {
-                matchedIdx = charToWordMap[i].wordIdx;
-              } else {
-                break;
-              }
-            }
-            paceWordIndex = matchedIdx;
-            highlightPaceWord(matchedIdx, { scrollIntoView: true });
+            const prefix = chunk.text.slice(0, event.charIndex).trim();
+            const wordOffset = prefix ? prefix.split(/\s+/).length : 0;
+            const targetIdx = Math.min(chunk.endWordIdx, chunk.startWordIdx + wordOffset);
+            paceWordIndex = targetIdx;
+            highlightPaceWord(targetIdx, { scrollIntoView: true });
           }
         };
 
         utter.onend = () => {
-          if (paceGuideEnabled && swRunning && lastSpokenCharIndex > 0) {
+          if (sessionToken !== speechSessionToken) return;
+          speechQueuePos += 1;
+          if (speechQueuePos < speechSentenceQueue.length) {
+            speakNextSentenceChunk(sessionToken, targetWpm);
+          } else {
             paceWordIndex = paceWordTokens.length;
             highlightPaceWord(-1, { scrollIntoView: false });
           }
         };
 
+        utter.onerror = () => {
+          if (sessionToken !== speechSessionToken) return;
+          speechQueuePos += 1;
+          if (speechQueuePos < speechSentenceQueue.length) {
+            speakNextSentenceChunk(sessionToken, targetWpm);
+          }
+        };
+
         speechUtterance = utter;
         try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
           window.speechSynthesis.speak(utter);
         } catch (err) {
           console.warn('Speech synthesis unavailable:', err);
+        }
+      }
+
+      function startVoiceNarrationFrom(startIdx, targetWpm) {
+        if (!paceVoiceEnabled || !('speechSynthesis' in window)) return;
+        const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        stopSpeechSynthesis();
+        const currentToken = speechSessionToken;
+        speechSentenceQueue = buildSentenceSpeechChunks(startIdx);
+        speechQueuePos = 0;
+
+        if (speechSentenceQueue.length === 0) return;
+
+        // Small delay after cancel() prevents Android Chrome from silently dropping the next speak()
+        if (wasSpeaking) {
+          setTimeout(() => speakNextSentenceChunk(currentToken, targetWpm), 60);
+        } else {
+          speakNextSentenceChunk(currentToken, targetWpm);
         }
       }
 
@@ -1628,7 +1706,15 @@
         const delayMs = computeHumanWordDelayMs(currentToken, goal.goalWpm);
 
         paceTimerId = setTimeout(() => {
-          paceWordIndex += 1;
+          // If voice sentence chunking is active, keep visual cursor within current spoken sentence
+          if (paceVoiceEnabled && speechSentenceQueue.length > 0 && speechQueuePos < speechSentenceQueue.length) {
+            const activeChunk = speechSentenceQueue[speechQueuePos];
+            if (paceWordIndex < activeChunk.endWordIdx) {
+              paceWordIndex += 1;
+            }
+          } else {
+            paceWordIndex += 1;
+          }
           scheduleNextPaceStep();
         }, delayMs);
       }
@@ -2576,7 +2662,10 @@
         });
 
         // Stopwatch buttons
-        els.btnSwStart.addEventListener('click', startTimer);
+        els.btnSwStart.addEventListener('click', () => {
+          if (paceVoiceEnabled) unlockMobileSpeechEngine();
+          startTimer();
+        });
         els.btnSwPause.addEventListener('click', pauseTimer);
         els.btnSwStopLog.addEventListener('click', stopAndPromptSummary);
         els.btnSwReset.addEventListener('click', resetTimerRun);
@@ -2584,7 +2673,10 @@
         // Dedicated Reading Space buttons & keyboard shortcuts
         els.btnOpenReader.addEventListener('click', openReadingSpace);
         els.btnCloseReader.addEventListener('click', closeReadingSpace);
-        els.btnReaderStart.addEventListener('click', startTimer);
+        els.btnReaderStart.addEventListener('click', () => {
+          if (paceVoiceEnabled) unlockMobileSpeechEngine();
+          startTimer();
+        });
         els.btnReaderPause.addEventListener('click', pauseTimer);
         els.btnReaderStopLog.addEventListener('click', stopAndPromptSummary);
         els.btnReaderReset.addEventListener('click', resetTimerRun);
@@ -2612,8 +2704,11 @@
             return;
           }
           paceVoiceEnabled = !paceVoiceEnabled;
-          if (paceVoiceEnabled && !paceGuideEnabled) {
-            paceGuideEnabled = true;
+          if (paceVoiceEnabled) {
+            unlockMobileSpeechEngine();
+            if (!paceGuideEnabled) {
+              paceGuideEnabled = true;
+            }
           }
           syncPaceGuideButtons();
           if (paceVoiceEnabled && swRunning) {
@@ -2621,7 +2716,12 @@
           } else if (!paceVoiceEnabled) {
             stopSpeechSynthesis();
           }
-          showToast(paceVoiceEnabled ? 'Voice narration ON (synced to target WPM).' : 'Voice narration OFF.', 'info');
+          showToast(
+            paceVoiceEnabled
+              ? 'Voice narration ON (turn up media volume on phone).'
+              : 'Voice narration OFF.',
+            'info'
+          );
         });
 
         els.btnReaderFontInc.addEventListener('click', () => {
