@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
@@ -233,6 +234,2721 @@
         <!-- Compare Active Session Against Past Session -->
         <div class="flex flex-col gap-2 rounded-xl border border-slate-800 bg-voidbg/70 p-3 sm:flex-row sm:items-center sm:gap-3">
           <div class="flex items-center gap-2">
+            <label for="compare-session-select" class="whitespace-nowrap font-mono text-[11px] text-muted">
+              Compare vs:
+            </label>
+            <select
+              id="compare-session-select"
+              class="rounded-lg border border-slate-700 bg-surface px-2.5 py-1.5 text-xs font-medium text-ink focus:border-sky-400 focus:outline-none"
+            ></select>
+          </div>
+          <span id="session-delta-summary" class="font-mono text-xs font-semibold text-accentSoft">
+            All runs loaded
+          </span>
+        </div>
+      </div>
+
+      <!-- 4 Core Metrics -->
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+        <div class="rounded-xl border border-slate-800 bg-voidbg/75 p-3.5">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Weighted Avg WPM</p>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpi-weighted-wpm" class="font-mono text-2xl font-bold tabular-nums text-ink sm:text-3xl">0.0</span>
+            <span class="font-mono text-xs text-accentSoft">WPM</span>
+          </div>
+          <p id="kpi-weighted-sub" class="mt-1 text-[11px] text-muted">General reading band: 200–250</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-voidbg/75 p-3.5">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Latest WPM</p>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpi-latest-wpm" class="font-mono text-2xl font-bold tabular-nums text-ink sm:text-3xl">0.0</span>
+            <span class="font-mono text-xs text-muted">WPM</span>
+          </div>
+          <p id="kpi-latest-sub" class="mt-1 text-[11px] text-muted">No runs yet</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-voidbg/75 p-3.5">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Best WPM</p>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpi-best-wpm" class="font-mono text-2xl font-bold tabular-nums text-emerald-400 sm:text-3xl">0.0</span>
+            <span class="font-mono text-xs text-muted">WPM</span>
+          </div>
+          <p id="kpi-best-sub" class="mt-1 text-[11px] text-muted">—</p>
+        </div>
+
+        <div class="rounded-xl border border-slate-800 bg-voidbg/75 p-3.5">
+          <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Total Words</p>
+          <div class="mt-1 flex items-baseline gap-1.5">
+            <span id="kpi-total-words" class="font-mono text-2xl font-bold tabular-nums text-ink sm:text-3xl">0</span>
+            <span class="font-mono text-xs text-muted">words</span>
+          </div>
+          <p id="kpi-total-sub" class="mt-1 text-[11px] text-muted">0 timed runs</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Grid -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- LEFT COLUMN (7 cols): Passage + Goal + Timer + Comprehension + AI Feedback -->
+      <div class="space-y-6 lg:col-span-7">
+        <!-- 1. PASSAGE PASTE & HISTORICAL GOAL CALCULATION -->
+        <section class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-ink sm:text-base">
+                1. Passage &amp; Historical Goal
+              </h2>
+              <p class="mt-1 text-xs text-muted">
+                Paste any reading passage. Target WPM and target time adapt automatically from your past runs.
+              </p>
+            </div>
+            <div class="flex flex-col items-end gap-1.5">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  id="btn-open-reader"
+                  type="button"
+                  class="rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-accentSoft transition hover:bg-sky-500/25 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                >
+                  Open Reading Space
+                </button>
+                <span class="font-mono text-[11px] text-muted">Words:</span>
+                <span id="passage-word-count" class="rounded-lg border border-slate-700 bg-voidbg px-2.5 py-1 font-mono text-sm font-semibold tabular-nums text-ink">0</span>
+              </div>
+              <span
+                id="target-block-badge"
+                class="inline-flex items-center rounded-full border border-slate-700 bg-voidbg px-2.5 py-0.5 font-mono text-[11px] font-medium text-muted"
+              >
+                Sweet spot: 900–1,000w (~5–6m)
+              </span>
+            </div>
+          </div>
+
+          <textarea
+            id="passage-input"
+            rows="6"
+            placeholder="Paste your reading passage here (novel chapter excerpt, non-fiction, essay, or article)..."
+            class="prose-font mt-4 w-full rounded-2xl border border-slate-800 bg-voidbg/90 p-4 text-base text-ink placeholder-slate-600 transition focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+          ></textarea>
+
+          <!-- Computed Historical Goal & Text Complexity Strip -->
+          <div class="mt-4 grid grid-cols-2 gap-3 rounded-2xl border border-slate-800 bg-voidbg/75 p-3.5 sm:grid-cols-4">
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Goal WPM</p>
+              <p id="goal-wpm-readout" class="mt-0.5 font-mono text-lg font-bold tabular-nums text-accentSoft">230.0</p>
+              <p id="goal-wpm-basis" class="text-[10px] text-muted">200–250 general band</p>
+            </div>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Target Time</p>
+              <p id="goal-time-readout" class="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">—</p>
+              <p id="goal-time-basis" class="text-[10px] text-muted">For pasted words</p>
+            </div>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Avg Sentence</p>
+              <p id="complexity-sent-len" class="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">—</p>
+              <p id="complexity-long-word" class="text-[10px] text-muted">Long words: —</p>
+            </div>
+            <div>
+              <p class="font-mono text-[10px] uppercase tracking-wider text-muted">Dialogue Share</p>
+              <p id="complexity-dialogue" class="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">—</p>
+              <p class="text-[10px] text-muted">Quoted lines</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. START / STOP TIMER & COMPREHENSION SUMMARY + AI ANALYSIS -->
+        <section class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-ink sm:text-base">
+                2. Timer, Summary &amp; AI Analysis
+              </h2>
+              <p class="mt-1 text-xs text-muted">
+                Time your read, summarize what you understood, and get content-aware speed &amp; comprehension feedback.
+              </p>
+            </div>
+            <span id="run-delta-badge" class="rounded-full border border-slate-700 bg-panel px-3 py-1 font-mono text-xs font-medium text-muted">
+              Ready
+            </span>
+          </div>
+
+          <!-- Stopwatch & Live WPM -->
+          <div class="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-slate-800 bg-voidbg/80 p-4 sm:grid-cols-3 sm:items-center">
+            <div class="sm:col-span-2">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Reading Stopwatch</p>
+              <div class="mt-1 flex flex-wrap items-center gap-2.5">
+                <span id="stopwatch-display" class="font-mono text-3xl font-bold tabular-nums tracking-tight text-ink sm:text-4xl">
+                  00:00
+                </span>
+                <button
+                  id="btn-sw-start"
+                  type="button"
+                  class="rounded-xl bg-emerald-400 px-3.5 py-2 text-xs font-semibold text-voidbg transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+                >
+                  Start
+                </button>
+                <button
+                  id="btn-sw-pause"
+                  type="button"
+                  class="rounded-xl border border-slate-700 bg-panel px-3.5 py-2 text-xs font-semibold text-ink transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500/40"
+                >
+                  Pause
+                </button>
+                <button
+                  id="btn-sw-stop-log"
+                  type="button"
+                  class="rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-voidbg transition hover:bg-accentSoft focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+                >
+                  Stop &amp; Summarize
+                </button>
+                <button
+                  id="btn-sw-reset"
+                  type="button"
+                  class="rounded-xl border border-amber-500/35 bg-amber-950/25 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-950/45 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
+                >
+                  Reset
+                </button>
+              </div>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-surface p-3 text-left sm:text-right">
+              <p class="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted">Calculated Pace</p>
+              <p id="live-calculated-wpm" class="mt-0.5 font-mono text-2xl font-bold tabular-nums text-accentSoft">— WPM</p>
+              <p id="live-goal-diff" class="text-[11px] text-muted">vs. Goal: —</p>
+            </div>
+          </div>
+
+          <!-- Gemini API Settings Collapsible / Clean Box -->
+          <details class="mt-4 rounded-2xl border border-slate-800 bg-voidbg/65 p-3.5">
+            <summary class="cursor-pointer list-none font-mono text-xs font-semibold text-accentSoft select-none">
+              ▸ Gemini AI Configuration (Optional — Local Heuristic Fallback Active Without Key)
+            </summary>
+            <div class="mt-3 space-y-3 border-t border-slate-800/80 pt-3">
+              <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div class="sm:col-span-2">
+                  <label for="input-gemini-key" class="block text-xs font-medium text-ink">
+                    Gemini API Key
+                  </label>
+                  <input
+                    id="input-gemini-key"
+                    type="password"
+                    autocomplete="off"
+                    placeholder="Paste Gemini API key for AI comprehension analysis..."
+                    class="mt-1 w-full rounded-xl border border-slate-700 bg-surface px-3 py-2 font-mono text-xs text-ink placeholder-slate-500 focus:border-sky-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label for="select-gemini-model" class="block text-xs font-medium text-ink">
+                    Model
+                  </label>
+                  <select
+                    id="select-gemini-model"
+                    class="mt-1 w-full rounded-xl border border-slate-700 bg-surface px-3 py-2 font-mono text-xs text-ink focus:border-sky-400 focus:outline-none"
+                  >
+                    <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite</option>
+                    <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <label class="inline-flex items-center gap-2 text-muted">
+                  <input
+                    id="checkbox-remember-key"
+                    type="checkbox"
+                    class="h-4 w-4 rounded border-slate-600 bg-surface accent-sky-400"
+                  />
+                  <span>Remember key in browser localStorage (personal local use only)</span>
+                </label>
+                <span class="text-amber-300/90">
+                  ⚠ Never expose API keys in public or deployed front-end apps.
+                </span>
+              </div>
+            </div>
+          </details>
+
+          <!-- Run Inputs & Comprehension Summary Form -->
+          <form id="log-run-form" class="mt-4 space-y-4">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label for="input-word-count" class="block text-xs font-medium text-ink">
+                  Word Count (Auto-filled from passage or manual)
+                </label>
+                <input
+                  id="input-word-count"
+                  type="number"
+                  min="1"
+                  max="100000"
+                  placeholder="e.g., 968"
+                  class="mt-1.5 w-full rounded-xl border border-slate-800 bg-voidbg px-3.5 py-2.5 font-mono text-sm tabular-nums text-ink placeholder-slate-600 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                />
+              </div>
+
+              <div>
+                <label for="input-time-mmss" class="block text-xs font-medium text-ink">
+                  Elapsed Time (MM:SS from timer or manual)
+                </label>
+                <input
+                  id="input-time-mmss"
+                  type="text"
+                  inputmode="numeric"
+                  placeholder="e.g., 05:32"
+                  class="mt-1.5 w-full rounded-xl border border-slate-800 bg-voidbg px-3.5 py-2.5 font-mono text-sm tabular-nums text-ink placeholder-slate-600 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <label for="input-summary" class="block text-xs font-medium text-ink">
+                  What I Understood (Comprehension Summary)
+                </label>
+                <label class="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-accentSoft">
+                  <input
+                    id="toggle-analyze-ai"
+                    type="checkbox"
+                    checked
+                    class="h-4 w-4 rounded border-slate-600 bg-surface accent-sky-400"
+                  />
+                  <span>Analyze with AI</span>
+                </label>
+              </div>
+              <textarea
+                id="input-summary"
+                rows="3"
+                placeholder="Write what happened, what arguments or plot points stood out, and anything that felt tricky..."
+                class="mt-1.5 w-full rounded-xl border border-slate-800 bg-voidbg px-3.5 py-2.5 text-sm leading-relaxed text-ink placeholder-slate-600 focus:border-sky-400/60 focus:outline-none focus:ring-2 focus:ring-sky-500/20"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="space-y-0.5">
+                <p id="ai-mode-hint" class="text-[11px] text-muted">
+                  AI analysis active when API key is set; falls back cleanly to local text &amp; pace diagnostics.
+                </p>
+                <p id="sufficiency-status-hint" class="font-mono text-[10px] text-accentSoft">
+                  Full analysis needs: 3+ total runs, 12+ summary words, 80+ passage words.
+                </p>
+              </div>
+              <button
+                id="btn-submit-run"
+                type="submit"
+                class="inline-flex items-center justify-center rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-voidbg shadow-sm transition hover:bg-accentSoft focus:outline-none focus:ring-2 focus:ring-sky-400"
+              >
+                Log Run &amp; Analyze
+              </button>
+            </div>
+          </form>
+
+          <!-- Latest Analysis / Interpretation / Action Cards -->
+          <div id="latest-feedback-container" class="mt-6 hidden space-y-3 border-t border-slate-800 pt-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-mono text-xs font-bold uppercase tracking-wider text-accentSoft">
+                Latest Run Diagnostic
+              </h3>
+              <span id="feedback-source-badge" class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-accentSoft">
+                Local Heuristic
+              </span>
+            </div>
+
+            <!-- Low-Data Gate Notice (shown when run count, summary, or passage data is still limited) -->
+            <div
+              id="low-data-gate-banner"
+              class="hidden rounded-xl border border-amber-500/35 bg-amber-950/25 p-3.5 text-xs text-amber-200"
+            >
+              <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                Limited Data — Basic Snapshot Only
+              </p>
+              <p id="low-data-gate-reason" class="mt-1 leading-relaxed text-amber-100/90"></p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+              <div class="rounded-xl border border-slate-800 bg-voidbg/85 p-3.5">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                  1. Comprehension Analysis
+                </p>
+                <p id="fb-analysis" class="mt-1.5 text-xs leading-relaxed text-ink/90"></p>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-voidbg/85 p-3.5">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-accentSoft">
+                  2. Speed &amp; Context Interpretation
+                </p>
+                <p id="fb-interpretation" class="mt-1.5 text-xs leading-relaxed text-ink/90"></p>
+              </div>
+
+              <div class="rounded-xl border border-slate-800 bg-voidbg/85 p-3.5">
+                <p class="font-mono text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                  3. Actionable Tips Next Run
+                </p>
+                <ul id="fb-actions" class="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-ink/90"></ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT COLUMN (5 cols): Interactive WPM Chart + Run History & Export -->
+      <div class="space-y-6 lg:col-span-5">
+        <!-- 3. INTERACTIVE WPM CHART -->
+        <section class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-ink sm:text-base">
+                3. WPM Progress Chart
+              </h2>
+              <p class="mt-0.5 text-xs text-muted">Hover or tap any point to inspect run WPM &amp; summary.</p>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-[11px] text-muted">
+              <span class="flex items-center gap-1.5">
+                <span class="h-2.5 w-2.5 rounded-full bg-accent"></span>
+                Run WPM
+              </span>
+              <span class="flex items-center gap-1.5">
+                <span class="h-0.5 w-3 border-t-2 border-dashed border-emerald-400"></span>
+                200–250 Band
+              </span>
+            </div>
+          </div>
+
+          <div id="chart-container" class="relative mt-4 rounded-2xl border border-slate-800 bg-voidbg/85 p-3">
+            <svg
+              id="wpm-line-chart"
+              viewBox="0 0 520 240"
+              class="h-56 w-full select-none overflow-visible sm:h-60"
+              role="img"
+              aria-label="Interactive line chart of reading speed in words per minute across runs"
+            ></svg>
+
+            <div
+              id="chart-tooltip"
+              class="pointer-events-none absolute z-20 hidden rounded-xl border border-sky-400/40 bg-panel px-3 py-2 text-xs text-ink shadow-xl"
+            ></div>
+          </div>
+        </section>
+
+        <!-- 4. EXPANDABLE RUN HISTORY & EXPORT -->
+        <section class="card-surface rounded-2xl p-5 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold uppercase tracking-wider text-ink sm:text-base">
+                4. Run History &amp; Export
+              </h2>
+              <p id="history-count-label" class="mt-0.5 text-xs text-muted">0 runs in active session</p>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button
+                id="btn-export-json"
+                type="button"
+                class="rounded-xl border border-slate-700 bg-panel px-3 py-1.5 font-mono text-xs font-medium text-ink transition hover:border-sky-400/50 hover:bg-slate-800"
+              >
+                JSON
+              </button>
+              <button
+                id="btn-export-csv"
+                type="button"
+                class="rounded-xl border border-slate-700 bg-panel px-3 py-1.5 font-mono text-xs font-medium text-ink transition hover:border-sky-400/50 hover:bg-slate-800"
+              >
+                CSV
+              </button>
+            </div>
+          </div>
+
+          <div id="run-history-list" class="mt-4 max-h-[34rem] space-y-2.5 overflow-y-auto pr-1"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- Dedicated Distraction-Free Reading Space Modal -->
+  <div
+    id="reading-space-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reading-space-title"
+    class="fixed inset-0 z-40 hidden flex-col bg-voidbg/98 backdrop-blur-md"
+  >
+    <!-- Persistent Top Timer & Reader Controls Bar -->
+    <div class="sticky top-0 z-10 border-b border-sky-500/20 bg-surface/95 px-4 py-3 shadow-lg backdrop-blur-md sm:px-6">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span
+            id="reader-stopwatch-display"
+            class="rounded-xl border border-slate-700 bg-voidbg px-3 py-1.5 font-mono text-xl font-bold tabular-nums text-ink sm:text-2xl"
+          >
+            00:00
+          </span>
+          <button
+            id="btn-reader-start"
+            type="button"
+            class="rounded-xl bg-emerald-400 px-3 py-2 text-xs font-semibold text-voidbg transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          >
+            Start
+          </button>
+          <button
+            id="btn-reader-pause"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-panel px-3 py-2 text-xs font-semibold text-ink transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500/40"
+          >
+            Pause
+          </button>
+          <button
+            id="btn-reader-stop-log"
+            type="button"
+            class="rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-voidbg transition hover:bg-accentSoft focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+          >
+            Stop &amp; Summarize
+          </button>
+          <button
+            id="btn-reader-reset"
+            type="button"
+            class="rounded-xl border border-amber-500/35 bg-amber-950/25 px-2.5 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-950/45 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="hidden items-center gap-2 rounded-xl border border-slate-800 bg-voidbg px-2.5 py-1.5 font-mono text-[11px] text-muted sm:flex">
+            <span id="reader-word-badge">0w</span>
+            <span>•</span>
+            <span id="reader-goal-badge" class="text-accentSoft">Goal: —</span>
+          </div>
+
+          <!-- Dynamic Human-Cadence Pace Guide Controls -->
+          <div class="flex items-center gap-1.5 rounded-xl border border-slate-700 bg-voidbg px-2 py-1">
+            <button
+              id="btn-pace-guide-toggle"
+              type="button"
+              aria-pressed="false"
+              class="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink"
+              title="Toggle dynamic human-cadence visual pace guide at target WPM"
+            >
+              Pace Guide: Off
+            </button>
+            <button
+              id="btn-pace-voice-toggle"
+              type="button"
+              aria-pressed="false"
+              class="rounded-lg border border-slate-800 px-2 py-1 font-mono text-[11px] font-medium text-muted transition hover:bg-panel hover:text-ink"
+              title="Toggle spoken voice narration synced to target WPM"
+            >
+              Voice: Off
+            </button>
+          </div>
+
+          <!-- Font Size Controls -->
+          <div class="flex items-center rounded-xl border border-slate-700 bg-voidbg p-0.5" role="group" aria-label="Reading text size">
+            <button
+              id="btn-reader-font-dec"
+              type="button"
+              class="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink"
+              title="Smaller text"
+            >
+              A-
+            </button>
+            <button
+              id="btn-reader-font-inc"
+              type="button"
+              class="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink"
+              title="Larger text"
+            >
+              A+
+            </button>
+          </div>
+
+          <button
+            id="btn-close-reader"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-panel px-3 py-2 text-xs font-semibold text-ink transition hover:border-sky-400/50 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+          >
+            Close Reader
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Reading Canvas -->
+    <div id="reading-space-scroll" class="flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-12">
+      <article class="mx-auto max-w-3xl">
+        <header class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <h2 id="reading-space-title" class="font-mono text-xs font-semibold uppercase tracking-wider text-accentSoft">
+            Focused Reading Space
+          </h2>
+          <span class="font-mono text-[11px] text-muted">
+            Press Esc to exit • Timer stays synced
+          </span>
+        </header>
+        <div
+          id="reading-space-content"
+          class="prose-font space-y-5 text-lg text-ink sm:text-xl"
+        ></div>
+      </article>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ChunkPace AI
+     * Single-file ESL reading-speed trainer & comprehension coach.
+     * - Historical WPM & target-time calculation across sessions (ESL 150-180 WPM reference band)
+     * - Start / Pause / Stop & Summarize stopwatch + manual overrides
+     * - Passage complexity metrics + Gemini REST generateContent structured JSON feedback
+     * - Local heuristic fallback when API key is missing or API call fails
+     * - Multi-session switching/comparison/deletion, interactive SVG WPM chart, JSON/CSV export, and cloud sync
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'chunkpace_ai_state_v1';
+      const KEY_STORAGE_NAME = 'chunkpace_ai_gemini_key_v1';
+
+      function createDefaultState() {
+        return {
+          activeSessionId: 'session-1',
+          compareSessionId: '',
+          latestDiagnostic: null,
+          sessions: [
+            {
+              id: 'session-1',
+              name: 'Session 1',
+              createdAt: new Date().toISOString(),
+              runs: [],
+            },
+          ],
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            const initial = createDefaultState();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+            return initial;
+          }
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.sessions) || parsed.sessions.length === 0) {
+            return createDefaultState();
+          }
+          const sessions = parsed.sessions.map((s, i) => ({
+            id: s.id || `session-${i + 1}`,
+            name: typeof s.name === 'string' && s.name.trim() ? s.name.trim() : `Session ${i + 1}`,
+            createdAt: s.createdAt || new Date().toISOString(),
+            runs: Array.isArray(s.runs)
+              ? s.runs.filter(
+                  (r) =>
+                    r &&
+                    typeof r.words === 'number' &&
+                    r.words > 0 &&
+                    typeof r.seconds === 'number' &&
+                    r.seconds > 0
+                )
+              : [],
+          }));
+          const activeExists = sessions.some((s) => s.id === parsed.activeSessionId);
+          return {
+            activeSessionId: activeExists ? parsed.activeSessionId : sessions[0].id,
+            compareSessionId: typeof parsed.compareSessionId === 'string' ? parsed.compareSessionId : '',
+            latestDiagnostic: parsed.latestDiagnostic || null,
+            sessions,
+          };
+        } catch (err) {
+          console.error('Failed to load state:', err);
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (err) {
+          console.error('Failed to save state:', err);
+          showToast('Unable to save state in browser storage.', 'error');
+        }
+      }
+
+      let appState = loadState();
+
+      // Stopwatch state
+      let swSeconds = 0;
+      let swRunning = false;
+      let swInterval = null;
+      let readerFontStep = 1; // 0: base, 1: lg/xl, 2: xl/2xl, 3: 2xl/3xl
+
+      // Dynamic Human-Cadence Pace Guide state
+      let paceGuideEnabled = false;
+      let paceVoiceEnabled = false;
+      let paceTimerId = null;
+      let paceWordIndex = 0;
+      let paceWordTokens = [];
+      let speechUtterance = null;
+      let speechSentenceQueue = [];
+      let speechQueuePos = 0;
+      let speechSessionToken = 0;
+
+      let toastTimer = null;
+      let clearStepPending = false;
+      let clearStepTimer = null;
+      let deleteSessionPending = false;
+      let deleteSessionTimer = null;
+
+      // DOM element references
+      const els = {
+        btnInstallPwa: document.getElementById('btn-install-pwa'),
+        btnClearAll: document.getElementById('btn-clear-all'),
+        statusToast: document.getElementById('status-toast'),
+        statusToastInner: document.getElementById('status-toast-inner'),
+        statusToastMsg: document.getElementById('status-toast-msg'),
+        statusToastClose: document.getElementById('status-toast-close'),
+        sessionSelect: document.getElementById('session-select'),
+        btnNewSession: document.getElementById('btn-new-session'),
+        btnRenameSession: document.getElementById('btn-rename-session'),
+        btnDeleteSession: document.getElementById('btn-delete-session'),
+        newSessionForm: document.getElementById('new-session-form'),
+        inputNewSessionName: document.getElementById('input-new-session-name'),
+        btnConfirmNewSession: document.getElementById('btn-confirm-new-session'),
+        btnCancelNewSession: document.getElementById('btn-cancel-new-session'),
+        renameSessionForm: document.getElementById('rename-session-form'),
+        inputRenameSessionName: document.getElementById('input-rename-session-name'),
+        btnConfirmRenameSession: document.getElementById('btn-confirm-rename-session'),
+        btnCancelRenameSession: document.getElementById('btn-cancel-rename-session'),
+        compareSessionSelect: document.getElementById('compare-session-select'),
+        sessionDeltaSummary: document.getElementById('session-delta-summary'),
+        kpiWeightedWpm: document.getElementById('kpi-weighted-wpm'),
+        kpiWeightedSub: document.getElementById('kpi-weighted-sub'),
+        kpiLatestWpm: document.getElementById('kpi-latest-wpm'),
+        kpiLatestSub: document.getElementById('kpi-latest-sub'),
+        kpiBestWpm: document.getElementById('kpi-best-wpm'),
+        kpiBestSub: document.getElementById('kpi-best-sub'),
+        kpiTotalWords: document.getElementById('kpi-total-words'),
+        kpiTotalSub: document.getElementById('kpi-total-sub'),
+        btnOpenReader: document.getElementById('btn-open-reader'),
+        passageWordCount: document.getElementById('passage-word-count'),
+        targetBlockBadge: document.getElementById('target-block-badge'),
+        passageInput: document.getElementById('passage-input'),
+        goalWpmReadout: document.getElementById('goal-wpm-readout'),
+        goalWpmBasis: document.getElementById('goal-wpm-basis'),
+        goalTimeReadout: document.getElementById('goal-time-readout'),
+        goalTimeBasis: document.getElementById('goal-time-basis'),
+        complexitySentLen: document.getElementById('complexity-sent-len'),
+        complexityLongWord: document.getElementById('complexity-long-word'),
+        complexityDialogue: document.getElementById('complexity-dialogue'),
+        runDeltaBadge: document.getElementById('run-delta-badge'),
+        stopwatchDisplay: document.getElementById('stopwatch-display'),
+        btnSwStart: document.getElementById('btn-sw-start'),
+        btnSwPause: document.getElementById('btn-sw-pause'),
+        btnSwStopLog: document.getElementById('btn-sw-stop-log'),
+        btnSwReset: document.getElementById('btn-sw-reset'),
+        liveCalculatedWpm: document.getElementById('live-calculated-wpm'),
+        liveGoalDiff: document.getElementById('live-goal-diff'),
+        inputGeminiKey: document.getElementById('input-gemini-key'),
+        selectGeminiModel: document.getElementById('select-gemini-model'),
+        checkboxRememberKey: document.getElementById('checkbox-remember-key'),
+        logRunForm: document.getElementById('log-run-form'),
+        inputWordCount: document.getElementById('input-word-count'),
+        inputTimeMmss: document.getElementById('input-time-mmss'),
+        toggleAnalyzeAi: document.getElementById('toggle-analyze-ai'),
+        inputSummary: document.getElementById('input-summary'),
+        aiModeHint: document.getElementById('ai-mode-hint'),
+        sufficiencyStatusHint: document.getElementById('sufficiency-status-hint'),
+        btnSubmitRun: document.getElementById('btn-submit-run'),
+        latestFeedbackContainer: document.getElementById('latest-feedback-container'),
+        feedbackSourceBadge: document.getElementById('feedback-source-badge'),
+        lowDataGateBanner: document.getElementById('low-data-gate-banner'),
+        lowDataGateReason: document.getElementById('low-data-gate-reason'),
+        fbAnalysis: document.getElementById('fb-analysis'),
+        fbInterpretation: document.getElementById('fb-interpretation'),
+        fbActions: document.getElementById('fb-actions'),
+        chartSvg: document.getElementById('wpm-line-chart'),
+        chartTooltip: document.getElementById('chart-tooltip'),
+        historyCountLabel: document.getElementById('history-count-label'),
+        btnExportJson: document.getElementById('btn-export-json'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        runHistoryList: document.getElementById('run-history-list'),
+        readingSpaceModal: document.getElementById('reading-space-modal'),
+        readingSpaceScroll: document.getElementById('reading-space-scroll'),
+        readingSpaceContent: document.getElementById('reading-space-content'),
+        readerStopwatchDisplay: document.getElementById('reader-stopwatch-display'),
+        btnReaderStart: document.getElementById('btn-reader-start'),
+        btnReaderPause: document.getElementById('btn-reader-pause'),
+        btnReaderStopLog: document.getElementById('btn-reader-stop-log'),
+        btnReaderReset: document.getElementById('btn-reader-reset'),
+        readerWordBadge: document.getElementById('reader-word-badge'),
+        readerGoalBadge: document.getElementById('reader-goal-badge'),
+        btnPaceGuideToggle: document.getElementById('btn-pace-guide-toggle'),
+        btnPaceVoiceToggle: document.getElementById('btn-pace-voice-toggle'),
+        btnReaderFontDec: document.getElementById('btn-reader-font-dec'),
+        btnReaderFontInc: document.getElementById('btn-reader-font-inc'),
+        btnCloseReader: document.getElementById('btn-close-reader'),
+      };
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(message, tone = 'info') {
+        if (!els.statusToast || !els.statusToastMsg || !els.statusToastInner) return;
+        els.statusToastMsg.textContent = message;
+        const toneBorders = {
+          info: 'border-sky-500/40 bg-panel text-ink',
+          success: 'border-emerald-500/45 bg-panel text-emerald-200',
+          error: 'border-rose-500/50 bg-rose-950/90 text-rose-100',
+        };
+        els.statusToastInner.className = `pointer-events-auto flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium shadow-2xl ${
+          toneBorders[tone] || toneBorders.info
+        }`;
+        els.statusToast.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          els.statusToast.classList.add('hidden');
+        }, 4200);
+      }
+
+      function getActiveSession() {
+        return (
+          appState.sessions.find((s) => s.id === appState.activeSessionId) ||
+          appState.sessions[0]
+        );
+      }
+
+      function extractWords(text) {
+        const trimmed = String(text || '').trim();
+        if (!trimmed) return [];
+        return trimmed.split(/\s+/).filter(Boolean);
+      }
+
+      function formatMMSS(totalSec) {
+        const sec = Math.max(0, Math.round(Number(totalSec) || 0));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function parseMMSS(raw) {
+        const str = String(raw || '').trim();
+        if (!str) return null;
+        if (/^\d+$/.test(str)) {
+          const val = parseInt(str, 10);
+          return val > 0 ? val : null;
+        }
+        const parts = str.split(':');
+        if (parts.length === 2) {
+          const mins = parseInt(parts[0], 10);
+          const secs = parseInt(parts[1], 10);
+          if (!Number.isNaN(mins) && !Number.isNaN(secs) && mins >= 0 && secs >= 0 && secs < 60) {
+            const total = mins * 60 + secs;
+            return total > 0 ? total : null;
+          }
+        }
+        return null;
+      }
+
+      function getRunWpm(run) {
+        if (!run || !run.words || !run.seconds || run.seconds <= 0) return 0;
+        return run.words / (run.seconds / 60);
+      }
+
+      function computeRunStats(runs) {
+        if (!Array.isArray(runs) || runs.length === 0) {
+          return {
+            count: 0,
+            totalWords: 0,
+            totalSeconds: 0,
+            weightedWpm: 0,
+            latestWpm: 0,
+            latestWords: 0,
+            latestSeconds: 0,
+            latestRunNum: 0,
+            bestWpm: 0,
+            bestRunNum: 0,
+          };
+        }
+        let totalWords = 0;
+        let totalSeconds = 0;
+        let bestWpm = 0;
+        let bestRunNum = 1;
+
+        runs.forEach((r, idx) => {
+          totalWords += Number(r.words) || 0;
+          totalSeconds += Number(r.seconds) || 0;
+          const wpm = getRunWpm(r);
+          if (wpm >= bestWpm) {
+            bestWpm = wpm;
+            bestRunNum = idx + 1;
+          }
+        });
+
+        const latest = runs[runs.length - 1];
+        const weightedWpm = totalSeconds > 0 ? totalWords / (totalSeconds / 60) : 0;
+
+        return {
+          count: runs.length,
+          totalWords,
+          totalSeconds,
+          weightedWpm,
+          latestWpm: getRunWpm(latest),
+          latestWords: latest.words,
+          latestSeconds: latest.seconds,
+          latestRunNum: runs.length,
+          bestWpm,
+          bestRunNum,
+        };
+      }
+
+      function computeHistoricalGoal(wordCount = 0) {
+        const allRuns = appState.sessions.flatMap((s) => s.runs || []);
+        const activeRuns = getActiveSession().runs || [];
+        const sourceRuns = activeRuns.length > 0 ? activeRuns : allRuns;
+        const stats = computeRunStats(sourceRuns);
+
+        let goalWpm = 230.0;
+        let basis = '200–250 general band';
+        if (stats.count > 0 && stats.weightedWpm > 0) {
+          // Gentle progressive stretch (+3% above weighted historical pace)
+          goalWpm = Number((stats.weightedWpm * 1.03).toFixed(1));
+          basis = `Based on ${stats.count} ${stats.count === 1 ? 'run' : 'runs'} (+3%)`;
+        }
+
+        const targetSeconds = wordCount > 0 && goalWpm > 0 ? Math.round((wordCount / goalWpm) * 60) : 0;
+        return {
+          goal: {
+            goalWpm,
+            targetSeconds,
+            basis,
+          },
+          stats,
+        };
+      }
+
+      function analyzePassageComplexity(text) {
+        const words = extractWords(text);
+        const wordCount = words.length;
+        if (wordCount === 0) {
+          return {
+            wordCount: 0,
+            avgSentenceLen: 0,
+            longWordPct: 0,
+            dialoguePct: 0,
+          };
+        }
+        const sentences = text
+          .split(/[.!?]+/)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const avgSentenceLen = sentences.length > 0 ? wordCount / sentences.length : wordCount;
+        const longWords = words.filter((w) => w.replace(/[^A-Za-z]/g, '').length >= 7).length;
+        const longWordPct = (longWords / wordCount) * 100;
+
+        const quoteMatches = text.match(/["“”][^"“”]+["“”]/g) || [];
+        const quotedWords = extractWords(quoteMatches.join(' ')).length;
+        const dialoguePct = Math.min(100, (quotedWords / wordCount) * 100);
+
+        return {
+          wordCount,
+          avgSentenceLen,
+          longWordPct,
+          dialoguePct,
+        };
+      }
+
+      function refreshPassageAndGoal() {
+        const rawText = els.passageInput.value || '';
+        const complexity = analyzePassageComplexity(rawText);
+        const typedWords = parseInt(els.inputWordCount.value, 10);
+        const effectiveWords = complexity.wordCount > 0 ? complexity.wordCount : typedWords > 0 ? typedWords : 0;
+
+        if (complexity.wordCount > 0) {
+          els.inputWordCount.value = String(complexity.wordCount);
+        }
+
+        els.passageWordCount.textContent = complexity.wordCount.toLocaleString('en-US');
+
+        if (complexity.wordCount === 0) {
+          els.targetBlockBadge.textContent = 'Sweet spot: 900–1,000w (~5–6m)';
+          els.complexitySentLen.textContent = '—';
+          els.complexityLongWord.textContent = 'Long words: —';
+          els.complexityDialogue.textContent = '—';
+        } else {
+          if (complexity.wordCount >= 850 && complexity.wordCount <= 1100) {
+            els.targetBlockBadge.textContent = `Sweet spot block (${complexity.wordCount}w)`;
+          } else if (complexity.wordCount < 850) {
+            els.targetBlockBadge.textContent = `Short sprint (${complexity.wordCount}w)`;
+          } else {
+            els.targetBlockBadge.textContent = `Long endurance block (${complexity.wordCount}w)`;
+          }
+          els.complexitySentLen.textContent = `${complexity.avgSentenceLen.toFixed(1)}w`;
+          els.complexityLongWord.textContent = `Long words: ${complexity.longWordPct.toFixed(0)}%`;
+          els.complexityDialogue.textContent = `${complexity.dialoguePct.toFixed(0)}%`;
+        }
+
+        const { goal } = computeHistoricalGoal(effectiveWords);
+        els.goalWpmReadout.textContent = goal.goalWpm.toFixed(1);
+        els.goalWpmBasis.textContent = goal.basis;
+
+        if (effectiveWords > 0) {
+          els.goalTimeReadout.textContent = formatMMSS(goal.targetSeconds);
+          els.goalTimeBasis.textContent = `For ${effectiveWords.toLocaleString('en-US')} words`;
+        } else {
+          els.goalTimeReadout.textContent = '—';
+          els.goalTimeBasis.textContent = 'For pasted words';
+        }
+
+        if (els.readerWordBadge) {
+          els.readerWordBadge.textContent = `${effectiveWords.toLocaleString('en-US')}w`;
+        }
+        if (els.readerGoalBadge) {
+          els.readerGoalBadge.textContent =
+            effectiveWords > 0
+              ? `Goal: ${goal.goalWpm.toFixed(0)} WPM (${formatMMSS(goal.targetSeconds)})`
+              : `Goal: ${goal.goalWpm.toFixed(0)} WPM`;
+        }
+
+        return { goal, complexity, effectiveWords };
+      }
+
+      function syncStopwatchDisplays() {
+        const formatted = formatMMSS(swSeconds);
+        if (els.stopwatchDisplay) els.stopwatchDisplay.textContent = formatted;
+        if (els.readerStopwatchDisplay) els.readerStopwatchDisplay.textContent = formatted;
+        if (els.btnSwStart) els.btnSwStart.textContent = swRunning ? 'Running...' : swSeconds > 0 ? 'Resume' : 'Start';
+        if (els.btnReaderStart) els.btnReaderStart.textContent = swRunning ? 'Running...' : swSeconds > 0 ? 'Resume' : 'Start';
+      }
+
+      function applyReaderTypography() {
+        if (!els.readingSpaceContent) return;
+        const sizeClasses = [
+          'prose-font space-y-5 text-base text-ink sm:text-lg',
+          'prose-font space-y-5 text-lg text-ink sm:text-xl',
+          'prose-font space-y-6 text-xl text-ink sm:text-2xl',
+          'prose-font space-y-6 text-2xl text-ink sm:text-3xl',
+        ];
+        els.readingSpaceContent.className = sizeClasses[readerFontStep] || sizeClasses[1];
+      }
+
+      function evaluateDataSufficiency({ totalRunsAfterThis, summaryWords, passageWords }) {
+        const missing = [];
+        if (totalRunsAfterThis < 3) {
+          missing.push(`${3 - totalRunsAfterThis} more ${3 - totalRunsAfterThis === 1 ? 'run' : 'runs'} (need 3+ total)`);
+        }
+        if (summaryWords < 12) {
+          missing.push(`${12 - summaryWords} more summary words (need 12+)`);
+        }
+        if (passageWords < 80) {
+          missing.push('pasted passage (80+ words)');
+        }
+        return {
+          sufficient: missing.length === 0,
+          missing,
+        };
+      }
+
+      function updateSufficiencyHint() {
+        if (!els.sufficiencyStatusHint) return;
+        const activeRuns = getActiveSession().runs.length;
+        const summaryWords = extractWords(els.inputSummary.value).length;
+        const passageWords = extractWords(els.passageInput.value).length;
+        const check = evaluateDataSufficiency({
+          totalRunsAfterThis: activeRuns + 1,
+          summaryWords,
+          passageWords,
+        });
+        if (check.sufficient) {
+          els.sufficiencyStatusHint.textContent = 'Full diagnostic criteria met for next logged run.';
+          els.sufficiencyStatusHint.className = 'font-mono text-[10px] text-emerald-400';
+        } else {
+          els.sufficiencyStatusHint.textContent = `Full analysis needs: ${check.missing.join(', ')}.`;
+          els.sufficiencyStatusHint.className = 'font-mono text-[10px] text-accentSoft';
+        }
+      }
+
+      function renderDiagnosticCards(diag) {
+        if (!els.latestFeedbackContainer) return;
+        if (!diag) {
+          els.latestFeedbackContainer.classList.add('hidden');
+          return;
+        }
+        els.latestFeedbackContainer.classList.remove('hidden');
+        els.feedbackSourceBadge.textContent = diag.source || 'Local Heuristic';
+
+        if (diag.limitedReason) {
+          els.lowDataGateBanner.classList.remove('hidden');
+          els.lowDataGateReason.textContent = diag.limitedReason;
+        } else {
+          els.lowDataGateBanner.classList.add('hidden');
+          els.lowDataGateReason.textContent = '';
+        }
+
+        els.fbAnalysis.textContent = diag.analysis || 'No analysis recorded.';
+        els.fbInterpretation.textContent = diag.interpretation || 'No interpretation recorded.';
+        const actions = Array.isArray(diag.actions) && diag.actions.length > 0
+          ? diag.actions
+          : ['Keep tracking your pace and summarizing each passage in your own words.'];
+        els.fbActions.innerHTML = actions.map((a) => `<li>${escapeHtml(a)}</li>`).join('');
+      }
+
+      function buildLocalDiagnostic({ wpm, goalWpm, words, seconds, summary, passageText, sufficiency }) {
+        const summaryWords = extractWords(summary).length;
+        const diff = wpm - goalWpm;
+        const sign = diff >= 0 ? '+' : '';
+        const complexity = analyzePassageComplexity(passageText);
+
+        let analysis = '';
+        if (summaryWords === 0) {
+          analysis = 'No comprehension summary was entered for this run, so retention depth cannot be verified.';
+        } else if (summaryWords < 12) {
+          analysis = `Brief recall note (${summaryWords} words). Write 2–3 complete sentences covering main events, claims, and cause-and-effect to verify deeper comprehension.`;
+        } else {
+          const passageKeywords = new Set(
+            extractWords(passageText.toLowerCase())
+              .map((w) => w.replace(/[^a-z]/g, ''))
+              .filter((w) => w.length >= 6)
+          );
+          const summaryTokens = extractWords(summary.toLowerCase()).map((w) => w.replace(/[^a-z]/g, ''));
+          const overlap = summaryTokens.filter((w) => passageKeywords.has(w)).length;
+          analysis =
+            passageKeywords.size > 0
+              ? `Solid ${summaryWords}-word summary capturing ${overlap} key content terms from the passage while summarizing in your own words.`
+              : `Recorded a clear ${summaryWords}-word comprehension summary covering the core takeaways of the run.`;
+        }
+
+        let interpretation = `You read ${words.toLocaleString('en-US')} words in ${formatMMSS(seconds)} (${wpm.toFixed(1)} WPM), which is ${sign}${diff.toFixed(1)} WPM vs. your ${goalWpm.toFixed(1)} WPM goal.`;
+        if (complexity.wordCount > 0) {
+          interpretation += ` Passage density averaged ${complexity.avgSentenceLen.toFixed(1)} words/sentence with ${complexity.longWordPct.toFixed(0)}% longer vocabulary.`;
+        }
+
+        const actions = [];
+        if (wpm < goalWpm - 15) {
+          actions.push('Use the Reading Space Pace Guide at your target WPM to reduce regressions and word-by-word subvocalization.');
+        } else if (wpm > goalWpm + 25 && summaryWords < 15) {
+          actions.push('Ease pace slightly on dense paragraphs so key details stick cleanly for your post-run summary.');
+        } else {
+          actions.push('Maintain this steady rhythm and aim for a +3% stretch on your next 900–1,000 word block.');
+        }
+        actions.push('Summarize main ideas without looking back at the passage to strengthen active recall.');
+
+        return {
+          source: 'Local Heuristic',
+          limitedReason: sufficiency.sufficient
+            ? ''
+            : `Showing basic local snapshot because ${sufficiency.missing.join(', ')} are still needed for full trend analysis.`,
+          analysis,
+          interpretation,
+          actions,
+        };
+      }
+
+      async function fetchGeminiDiagnostic({ apiKey, model, sessionName, wpm, goalWpm, words, seconds, summary, passageText }) {
+        const prompt = [
+          'You are ChunkPace AI, an encouraging, concise reading speed and comprehension coach.',
+          `Session: ${sessionName}`,
+          `Metrics: ${words} words in ${formatMMSS(seconds)} (${wpm.toFixed(1)} WPM vs ${goalWpm.toFixed(1)} WPM goal; general reading reference band is 200-250 WPM).`,
+          `Reader Comprehension Summary: ${summary || '(none provided)'}`,
+          `Passage Excerpt: ${passageText.slice(0, 3500)}`,
+          'Return valid JSON with exact keys: "analysis" (string, 2 sentences evaluating comprehension accuracy/depth against the passage), "interpretation" (string, 2 sentences interpreting WPM relative to text complexity and goal), and "actions" (array of 2-3 short actionable bullet strings for the next run).',
+        ].join('\n');
+
+        const modelsToTry = Array.from(new Set([model, 'gemini-3.5-flash-lite', 'gemini-3-flash-preview'].filter(Boolean)));
+        let lastError = null;
+
+        for (const candidateModel of modelsToTry) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+              candidateModel
+            )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+            const res = await fetch(url, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: prompt }] }],
+                generationConfig: {
+                  responseMimeType: 'application/json',
+                  temperature: 0.4,
+                },
+              }),
+            });
+
+            if (!res.ok) {
+              lastError = new Error(`HTTP ${res.status}`);
+              if (res.status === 404 || res.status === 429 || res.status === 503) {
+                continue;
+              }
+              throw lastError;
+            }
+
+            const data = await res.json();
+            const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/, '').trim();
+            const parsed = JSON.parse(cleaned);
+
+            if (parsed && typeof parsed.analysis === 'string' && typeof parsed.interpretation === 'string') {
+              return {
+                source: `Gemini (${candidateModel})`,
+                limitedReason: '',
+                analysis: parsed.analysis.trim(),
+                interpretation: parsed.interpretation.trim(),
+                actions: Array.isArray(parsed.actions)
+                  ? parsed.actions.map((x) => String(x)).slice(0, 4)
+                  : ['Keep practicing steady phrase chunking on your next run.'],
+              };
+            }
+          } catch (err) {
+            lastError = err;
+          }
+        }
+
+        throw lastError || new Error('Gemini request failed');
+      }
+
+      function renderReadingSpaceContent() {
+        if (!els.readingSpaceContent) return;
+        const raw = els.passageInput.value || '';
+        const paragraphs = raw
+          .split(/\r?\n\s*\r?\n|\r?\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        paceWordTokens = [];
+        paceWordIndex = 0;
+
+        if (paragraphs.length === 0) {
+          els.readingSpaceContent.innerHTML =
+            '<p class="italic text-muted">No passage pasted yet. Close the reader and paste your passage in Section 1.</p>';
+          return;
+        }
+
+        let globalWordIdx = 0;
+        els.readingSpaceContent.innerHTML = paragraphs
+          .map((p, pIdx) => {
+            const rawWords = p.split(/\s+/).filter(Boolean);
+            const spansHtml = rawWords
+              .map((w, wIdx) => {
+                const idx = globalWordIdx++;
+                paceWordTokens.push({
+                  index: idx,
+                  text: w,
+                  isParagraphEnd: wIdx === rawWords.length - 1 && pIdx < paragraphs.length - 1,
+                });
+                return `<span data-pace-word="${idx}" class="rounded px-0.5 transition-colors duration-150">${escapeHtml(w)}</span>`;
+              })
+              .join(' ');
+            return `<p class="tracking-[0.005em] text-ink/95">${spansHtml}</p>`;
+          })
+          .join('');
+      }
+
+      /**
+       * Compute a realistic human-like reading duration (in ms) for a single word token
+       * around the target WPM:
+       * - Shorter, common function words glide slightly faster (~0.72x–0.85x base)
+       * - Long/unfamiliar words take longer to decode (~1.15x–1.45x base)
+       * - Commas, semicolons, colons, dashes add micro-pauses
+       * - Sentence endings (. ! ?) and paragraph breaks add natural breath pauses
+       * - Subtle organic micro-variation prevents mechanical metronome pacing
+       */
+      function computeHumanWordDelayMs(token, targetWpm) {
+        const safeWpm = Math.max(80, Math.min(500, Number(targetWpm) || 230));
+        const baseMs = 60000 / safeWpm;
+        const word = token.text || '';
+        const clean = word.replace(/[^A-Za-z0-9'-]/g, '');
+        const len = clean.length;
+
+        const quickWords = new Set([
+          'a', 'an', 'the', 'to', 'of', 'in', 'on', 'at', 'by', 'for', 'and', 'or', 'but',
+          'is', 'are', 'was', 'were', 'be', 'it', 'he', 'she', 'we', 'they', 'as', 'if', 'so',
+        ]);
+
+        let weight = 1.0;
+        if (quickWords.has(clean.toLowerCase())) {
+          weight = 0.74;
+        } else if (len <= 3) {
+          weight = 0.84;
+        } else if (len >= 10) {
+          weight = 1.38;
+        } else if (len >= 7) {
+          weight = 1.18;
+        }
+
+        // Punctuation & clause cadence pauses
+        let pauseMs = 0;
+        if (/[,;:—–-]$/.test(word)) {
+          pauseMs += Math.min(260, baseMs * 0.55);
+        }
+        if (/[.!?]["'”’)]*$/.test(word)) {
+          pauseMs += Math.min(480, baseMs * 1.15);
+        }
+        if (token.isParagraphEnd) {
+          pauseMs += Math.min(620, baseMs * 1.45);
+        }
+
+        // Subtle organic jitter (+/- 12%) so cadence feels human rather than robotic
+        const jitter = 0.88 + Math.random() * 0.24;
+        return Math.max(65, Math.round(baseMs * weight * jitter + pauseMs));
+      }
+
+      function highlightPaceWord(idx, { scrollIntoView = false } = {}) {
+        if (!els.readingSpaceContent) return;
+        const prev = els.readingSpaceContent.querySelectorAll('[data-pace-active="true"]');
+        prev.forEach((el) => {
+          el.removeAttribute('data-pace-active');
+          el.classList.remove('bg-sky-400/25', 'text-accentSoft', 'ring-1', 'ring-sky-400/40');
+        });
+
+        if (idx < 0 || idx >= paceWordTokens.length) return;
+        const currentEl = els.readingSpaceContent.querySelector(`[data-pace-word="${idx}"]`);
+        if (!currentEl) return;
+
+        currentEl.setAttribute('data-pace-active', 'true');
+        currentEl.classList.add('bg-sky-400/25', 'text-accentSoft', 'ring-1', 'ring-sky-400/40');
+
+        if (scrollIntoView && els.readingSpaceScroll) {
+          const containerRect = els.readingSpaceScroll.getBoundingClientRect();
+          const wordRect = currentEl.getBoundingClientRect();
+          const upperSafe = containerRect.top + containerRect.height * 0.22;
+          const lowerSafe = containerRect.top + containerRect.height * 0.68;
+          if (wordRect.top < upperSafe || wordRect.bottom > lowerSafe) {
+            currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }
+      }
+
+      function stopSpeechSynthesis() {
+        speechSessionToken += 1;
+        speechSentenceQueue = [];
+        speechQueuePos = 0;
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (_) {}
+        speechUtterance = null;
+      }
+
+      function unlockMobileSpeechEngine() {
+        try {
+          if (!('speechSynthesis' in window)) return;
+          window.speechSynthesis.getVoices();
+          const primer = new SpeechSynthesisUtterance(' ');
+          primer.volume = 0;
+          primer.rate = 1;
+          window.speechSynthesis.speak(primer);
+        } catch (_) {}
+      }
+
+      function syncPaceGuideButtons() {
+        if (els.btnPaceGuideToggle) {
+          els.btnPaceGuideToggle.textContent = paceGuideEnabled ? 'Pace Guide: On' : 'Pace Guide: Off';
+          els.btnPaceGuideToggle.setAttribute('aria-pressed', String(paceGuideEnabled));
+          els.btnPaceGuideToggle.className = paceGuideEnabled
+            ? 'rounded-lg bg-sky-500/20 px-2.5 py-1 font-mono text-xs font-semibold text-accentSoft ring-1 ring-sky-400/40 transition'
+            : 'rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink';
+        }
+        if (els.btnPaceVoiceToggle) {
+          els.btnPaceVoiceToggle.textContent = paceVoiceEnabled ? 'Voice: On' : 'Voice: Off';
+          els.btnPaceVoiceToggle.setAttribute('aria-pressed', String(paceVoiceEnabled));
+          els.btnPaceVoiceToggle.className = paceVoiceEnabled
+            ? 'rounded-lg border border-emerald-400/45 bg-emerald-500/15 px-2 py-1 font-mono text-[11px] font-semibold text-emerald-300 transition'
+            : 'rounded-lg border border-slate-800 px-2 py-1 font-mono text-[11px] font-medium text-muted transition hover:bg-panel hover:text-ink';
+        }
+      }
+
+      function stopPaceGuideLoop({ clearHighlight = false } = {}) {
+        if (paceTimerId) {
+          clearTimeout(paceTimerId);
+          paceTimerId = null;
+        }
+        stopSpeechSynthesis();
+        if (clearHighlight) {
+          highlightPaceWord(-1, { scrollIntoView: false });
+        }
+      }
+
+      function buildSentenceSpeechChunks(startIdx) {
+        const remaining = paceWordTokens.slice(startIdx);
+        if (remaining.length === 0) return [];
+
+        const chunks = [];
+        let currentWords = [];
+        let chunkStartIdx = remaining[0].index;
+
+        remaining.forEach((tok, idx) => {
+          if (currentWords.length === 0) {
+            chunkStartIdx = tok.index;
+          }
+          currentWords.push(tok.text);
+
+          const endsSentence = /[.!?]["'”’)]*$/.test(tok.text);
+          const isLastToken = idx === remaining.length - 1;
+          // Keep chunks <= 28 words so Android TTS engine never drops long utterances
+          if (endsSentence || tok.isParagraphEnd || currentWords.length >= 28 || isLastToken) {
+            chunks.push({
+              startWordIdx: chunkStartIdx,
+              endWordIdx: tok.index,
+              text: currentWords.join(' '),
+            });
+            currentWords = [];
+          }
+        });
+
+        return chunks;
+      }
+
+      function speakNextSentenceChunk(sessionToken, targetWpm) {
+        if (sessionToken !== speechSessionToken) return;
+        if (!paceVoiceEnabled || !paceGuideEnabled || !swRunning) return;
+        if (speechQueuePos >= speechSentenceQueue.length) return;
+        if (!('speechSynthesis' in window)) return;
+
+        const chunk = speechSentenceQueue[speechQueuePos];
+        const utter = new SpeechSynthesisUtterance(chunk.text);
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice =
+          voices.find((v) => v.default && /^en/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          voices[0];
+        if (preferredVoice) {
+          utter.voice = preferredVoice;
+          utter.lang = preferredVoice.lang;
+        } else {
+          utter.lang = 'en-US';
+        }
+
+        // Android TTS sounds clearest and avoids dropouts between 0.7x and 1.8x
+        utter.rate = Math.max(0.7, Math.min(1.8, Number((targetWpm / 175).toFixed(2))));
+        utter.pitch = 1.0;
+        utter.volume = 1.0;
+
+        // Sync visual highlight to sentence start when Android skips word-level onboundary
+        if (paceWordIndex < chunk.startWordIdx || paceWordIndex > chunk.endWordIdx) {
+          paceWordIndex = chunk.startWordIdx;
+          highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+        }
+
+        utter.onboundary = (event) => {
+          if (sessionToken !== speechSessionToken) return;
+          if (event.name === 'word' && typeof event.charIndex === 'number') {
+            const prefix = chunk.text.slice(0, event.charIndex).trim();
+            const wordOffset = prefix ? prefix.split(/\s+/).length : 0;
+            const targetIdx = Math.min(chunk.endWordIdx, chunk.startWordIdx + wordOffset);
+            paceWordIndex = targetIdx;
+            highlightPaceWord(targetIdx, { scrollIntoView: false });
+          }
+        };
+
+        utter.onend = () => {
+          if (sessionToken !== speechSessionToken) return;
+          speechQueuePos += 1;
+          if (speechQueuePos < speechSentenceQueue.length) {
+            speakNextSentenceChunk(sessionToken, targetWpm);
+          } else {
+            paceWordIndex = paceWordTokens.length;
+            highlightPaceWord(-1, { scrollIntoView: false });
+          }
+        };
+
+        utter.onerror = () => {
+          if (sessionToken !== speechSessionToken) return;
+          speechQueuePos += 1;
+          if (speechQueuePos < speechSentenceQueue.length) {
+            speakNextSentenceChunk(sessionToken, targetWpm);
+          }
+        };
+
+        speechUtterance = utter;
+        try {
+          if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          }
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn('Speech synthesis unavailable:', err);
+        }
+      }
+
+      function startVoiceNarrationFrom(startIdx, targetWpm) {
+        if (!paceVoiceEnabled || !('speechSynthesis' in window)) return;
+        const wasSpeaking = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        stopSpeechSynthesis();
+        const currentToken = speechSessionToken;
+        speechSentenceQueue = buildSentenceSpeechChunks(startIdx);
+        speechQueuePos = 0;
+
+        if (speechSentenceQueue.length === 0) return;
+
+        // Small delay after cancel() prevents Android Chrome from silently dropping the next speak()
+        if (wasSpeaking) {
+          setTimeout(() => speakNextSentenceChunk(currentToken, targetWpm), 60);
+        } else {
+          speakNextSentenceChunk(currentToken, targetWpm);
+        }
+      }
+
+      function scheduleNextPaceStep() {
+        if (!paceGuideEnabled || !swRunning) return;
+        if (!paceWordTokens.length) return;
+
+        if (paceWordIndex >= paceWordTokens.length) {
+          highlightPaceWord(-1, { scrollIntoView: false });
+          return;
+        }
+
+        const currentToken = paceWordTokens[paceWordIndex];
+        highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+
+        const effectiveWords = paceWordTokens.length;
+        const { goal } = computeHistoricalGoal(effectiveWords);
+        const delayMs = computeHumanWordDelayMs(currentToken, goal.goalWpm);
+
+        paceTimerId = setTimeout(() => {
+          // If voice sentence chunking is active, keep visual cursor within current spoken sentence
+          if (paceVoiceEnabled && speechSentenceQueue.length > 0 && speechQueuePos < speechSentenceQueue.length) {
+            const activeChunk = speechSentenceQueue[speechQueuePos];
+            if (paceWordIndex < activeChunk.endWordIdx) {
+              paceWordIndex += 1;
+            }
+          } else {
+            paceWordIndex += 1;
+          }
+          scheduleNextPaceStep();
+        }, delayMs);
+      }
+
+      function startPaceGuideIfActive() {
+        stopPaceGuideLoop({ clearHighlight: false });
+        if (!paceGuideEnabled || !swRunning) return;
+        if (els.readingSpaceModal.classList.contains('hidden')) return;
+        if (!paceWordTokens.length) return;
+
+        if (paceWordIndex >= paceWordTokens.length) {
+          paceWordIndex = 0;
+        }
+
+        const { goal } = computeHistoricalGoal(paceWordTokens.length);
+        if (paceVoiceEnabled && 'speechSynthesis' in window) {
+          // Run visual highlight loop alongside voice, while onboundary keeps word sync tight
+          startVoiceNarrationFrom(paceWordIndex, goal.goalWpm);
+        }
+        scheduleNextPaceStep();
+      }
+
+      function openReadingSpace() {
+        const text = els.passageInput.value.trim();
+        if (!text) {
+          showToast('Paste a reading passage first to open the Reading Space.', 'info');
+          els.passageInput.focus();
+          return;
+        }
+        renderReadingSpaceContent();
+        applyReaderTypography();
+        refreshPassageAndGoal();
+        syncStopwatchDisplays();
+        syncPaceGuideButtons();
+        els.readingSpaceModal.classList.remove('hidden');
+        els.readingSpaceModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        if (els.readingSpaceScroll) {
+          els.readingSpaceScroll.scrollTop = 0;
+        }
+        if (paceGuideEnabled && swRunning) {
+          startPaceGuideIfActive();
+        }
+      }
+
+      function closeReadingSpace() {
+        stopPaceGuideLoop({ clearHighlight: false });
+        if (!els.readingSpaceModal) return;
+        els.readingSpaceModal.classList.add('hidden');
+        els.readingSpaceModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      /**
+       * Stopwatch Controls
+       */
+      function resetDraftRunState({ clearDiagnostic = true } = {}) {
+        swRunning = false;
+        if (swInterval) {
+          clearInterval(swInterval);
+          swInterval = null;
+        }
+        swSeconds = 0;
+        paceWordIndex = 0;
+        stopPaceGuideLoop({ clearHighlight: true });
+        syncStopwatchDisplays();
+        els.inputTimeMmss.value = '';
+        els.inputSummary.value = '';
+        if (clearDiagnostic) {
+          appState.latestDiagnostic = null;
+          saveState();
+          renderDiagnosticCards(null);
+        }
+        updateLivePacePreview();
+        updateSufficiencyHint();
+      }
+
+      function startTimer() {
+        if (swRunning) return;
+        if (swSeconds === 0 && (els.inputTimeMmss.value.trim() || els.inputSummary.value.trim() || appState.latestDiagnostic)) {
+          resetDraftRunState({ clearDiagnostic: true });
+        }
+        swRunning = true;
+        syncStopwatchDisplays();
+        startPaceGuideIfActive();
+        if (swInterval) clearInterval(swInterval);
+        swInterval = setInterval(() => {
+          swSeconds += 1;
+          syncStopwatchDisplays();
+          updateLivePacePreview();
+        }, 1000);
+      }
+
+      function pauseTimer() {
+        swRunning = false;
+        if (swInterval) {
+          clearInterval(swInterval);
+          swInterval = null;
+        }
+        stopPaceGuideLoop({ clearHighlight: false });
+        syncStopwatchDisplays();
+        if (swSeconds > 0) {
+          els.inputTimeMmss.value = formatMMSS(swSeconds);
+        }
+        updateLivePacePreview();
+      }
+
+      function resetTimerRun() {
+        resetDraftRunState({ clearDiagnostic: true });
+        showToast('Timer, elapsed time, summary, and old analysis reset for a fresh run.', 'info');
+      }
+
+      function stopAndPromptSummary() {
+        pauseTimer();
+        closeReadingSpace();
+        if (swSeconds > 0) {
+          els.inputTimeMmss.value = formatMMSS(swSeconds);
+        } else if (!parseMMSS(els.inputTimeMmss.value)) {
+          els.inputTimeMmss.value = '00:01';
+        }
+        const passageWords = extractWords(els.passageInput.value).length;
+        if (passageWords > 0) {
+          els.inputWordCount.value = String(passageWords);
+        }
+        refreshPassageAndGoal();
+        updateLivePacePreview();
+        updateSufficiencyHint();
+        els.inputSummary.focus();
+        showToast('Timer stopped — write your comprehension summary and submit.', 'info');
+      }
+
+      function updateLivePacePreview() {
+        const wordsVal = parseInt(els.inputWordCount.value, 10);
+        const parsedSec = parseMMSS(els.inputTimeMmss.value);
+        const secVal = parsedSec !== null && parsedSec > 0 ? parsedSec : swSeconds > 0 ? swSeconds : null;
+        const { goal } = refreshPassageAndGoal();
+
+        if (wordsVal > 0 && secVal && secVal > 0) {
+          const wpm = wordsVal / (secVal / 60);
+          const diff = wpm - goal.goalWpm;
+          const sign = diff >= 0 ? '+' : '';
+          els.liveCalculatedWpm.textContent = `${wpm.toFixed(1)} WPM`;
+          els.liveGoalDiff.textContent = `${sign}${diff.toFixed(1)} vs. ${goal.goalWpm.toFixed(1)} goal`;
+
+          if (wpm >= 200 && wpm <= 250) {
+            els.runDeltaBadge.className =
+              'rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 font-mono text-xs font-medium text-emerald-300';
+            els.runDeltaBadge.textContent = '200–250 Reading Band';
+          } else if (wpm > 250) {
+            els.runDeltaBadge.className =
+              'rounded-full border border-sky-400/40 bg-sky-500/15 px-3 py-1 font-mono text-xs font-medium text-accentSoft';
+            els.runDeltaBadge.textContent = 'Above 250 WPM';
+          } else {
+            els.runDeltaBadge.className =
+              'rounded-full border border-amber-500/35 bg-amber-500/10 px-3 py-1 font-mono text-xs font-medium text-amber-300';
+            els.runDeltaBadge.textContent = 'Below 200 WPM';
+          }
+        } else {
+          els.liveCalculatedWpm.textContent = '— WPM';
+          els.liveGoalDiff.textContent = `Goal: ${goal.goalWpm.toFixed(1)} WPM`;
+          els.runDeltaBadge.className =
+            'rounded-full border border-slate-700 bg-panel px-3 py-1 font-mono text-xs font-medium text-muted';
+          els.runDeltaBadge.textContent = 'Ready';
+        }
+      }
+
+      /**
+       * Render Top KPIs & Session Controls
+       */
+      function renderSessionAndKpis() {
+        const active = getActiveSession();
+        const stats = computeRunStats(active.runs);
+
+        els.sessionSelect.innerHTML = appState.sessions
+          .map(
+            (s) =>
+              `<option value="${escapeHtml(s.id)}" ${s.id === active.id ? 'selected' : ''}>${escapeHtml(
+                s.name
+              )} (${s.runs.length})</option>`
+          )
+          .join('');
+
+        const others = appState.sessions.filter((s) => s.id !== active.id);
+        if (others.length === 0) {
+          els.compareSessionSelect.innerHTML = '<option value="">No other session</option>';
+          els.compareSessionSelect.disabled = true;
+          els.sessionDeltaSummary.textContent = 'Create another session to compare';
+          els.sessionDeltaSummary.className = 'font-mono text-xs text-muted';
+        } else {
+          els.compareSessionSelect.disabled = false;
+          if (!others.some((s) => s.id === appState.compareSessionId)) {
+            appState.compareSessionId = others[others.length - 1].id;
+          }
+          els.compareSessionSelect.innerHTML = others
+            .map(
+              (s) =>
+                `<option value="${escapeHtml(s.id)}" ${
+                  s.id === appState.compareSessionId ? 'selected' : ''
+                }>${escapeHtml(s.name)}</option>`
+            )
+            .join('');
+
+          const baseSess = others.find((s) => s.id === appState.compareSessionId) || others[0];
+          const baseStats = computeRunStats(baseSess.runs);
+          if (stats.count > 0 && baseStats.count > 0) {
+            const diff = stats.weightedWpm - baseStats.weightedWpm;
+            const sign = diff >= 0 ? '+' : '';
+            els.sessionDeltaSummary.textContent = `${sign}${diff.toFixed(1)} WPM (${stats.weightedWpm.toFixed(
+              1
+            )} vs ${baseStats.weightedWpm.toFixed(1)})`;
+            els.sessionDeltaSummary.className =
+              diff >= 0
+                ? 'font-mono text-xs font-semibold text-emerald-400'
+                : 'font-mono text-xs font-semibold text-amber-300';
+          } else {
+            els.sessionDeltaSummary.textContent = 'Add runs to compare';
+            els.sessionDeltaSummary.className = 'font-mono text-xs text-muted';
+          }
+        }
+
+        if (stats.count === 0) {
+          els.kpiWeightedWpm.textContent = '0.0';
+          els.kpiLatestWpm.textContent = '0.0';
+          els.kpiLatestSub.textContent = 'No runs yet';
+          els.kpiBestWpm.textContent = '0.0';
+          els.kpiBestSub.textContent = '—';
+          els.kpiTotalWords.textContent = '0';
+          els.kpiTotalSub.textContent = '0 timed runs';
+        } else {
+          els.kpiWeightedWpm.textContent = stats.weightedWpm.toFixed(1);
+          els.kpiLatestWpm.textContent = stats.latestWpm.toFixed(1);
+          els.kpiLatestSub.textContent = `Run ${stats.latestRunNum} • ${stats.latestWords.toLocaleString('en-US')}w in ${formatMMSS(stats.latestSeconds)}`;
+          els.kpiBestWpm.textContent = stats.bestWpm.toFixed(1);
+          els.kpiBestSub.textContent = `Peak on Run ${stats.bestRunNum}`;
+          els.kpiTotalWords.textContent = stats.totalWords.toLocaleString('en-US');
+          els.kpiTotalSub.textContent = `${stats.count} timed ${stats.count === 1 ? 'run' : 'runs'}`;
+        }
+      }
+
+      /**
+       * Render Interactive SVG Line Chart
+       */
+      function renderChart() {
+        const runs = getActiveSession().runs;
+        const svg = els.chartSvg;
+        svg.innerHTML = '';
+
+        if (!runs || runs.length === 0) {
+          svg.innerHTML =
+            '<text x="260" y="120" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="Inter, sans-serif">No runs in this session yet.</text>';
+          return;
+        }
+
+        const width = 520;
+        const height = 240;
+        const padLeft = 42;
+        const padRight = 18;
+        const padTop = 18;
+        const padBottom = 34;
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const pts = runs.map((r, idx) => ({
+          runNum: idx + 1,
+          wpm: getRunWpm(r),
+          words: r.words,
+          seconds: r.seconds,
+          summary: r.summary || '',
+        }));
+
+        const yMin = Math.floor(Math.min(185, ...pts.map((p) => p.wpm)) / 10) * 10 - 5;
+        const yMax = Math.ceil(Math.max(260, ...pts.map((p) => p.wpm)) / 10) * 10 + 5;
+
+        const xPos = (i) => (pts.length === 1 ? padLeft + plotW / 2 : padLeft + (i / (pts.length - 1)) * plotW);
+        const yPos = (v) => padTop + plotH - ((Math.min(Math.max(v, yMin), yMax) - yMin) / (yMax - yMin)) * plotH;
+
+        const ns = 'http://www.w3.org/2000/svg';
+        const el = (tag, attrs = {}) => {
+          const node = document.createElementNS(ns, tag);
+          Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, String(v)));
+          return node;
+        };
+
+        // 200-250 general reading reference band
+        const top250 = Math.max(padTop, yPos(250));
+        const bot200 = Math.min(padTop + plotH, yPos(200));
+        if (bot200 > top250) {
+          svg.appendChild(
+            el('rect', {
+              x: padLeft,
+              y: top250,
+              width: plotW,
+              height: bot200 - top250,
+              fill: 'rgba(52, 211, 153, 0.09)',
+            })
+          );
+          [top250, bot200].forEach((yLine) => {
+            svg.appendChild(
+              el('line', {
+                x1: padLeft,
+                y1: yLine,
+                x2: padLeft + plotW,
+                y2: yLine,
+                stroke: 'rgba(52, 211, 153, 0.45)',
+                'stroke-width': '1',
+                'stroke-dasharray': '4 4',
+              })
+            );
+          });
+        }
+
+        // Y-axis grid & labels
+        for (let i = 0; i <= 4; i++) {
+          const val = yMin + ((yMax - yMin) / 4) * i;
+          const y = yPos(val);
+          svg.appendChild(el('line', { x1: padLeft, y1: y, x2: padLeft + plotW, y2: y, stroke: '#1e293b' }));
+          const lbl = el('text', {
+            x: padLeft - 8,
+            y: y + 4,
+            'text-anchor': 'end',
+            fill: '#94a3b8',
+            'font-size': '10.5',
+            'font-family': 'JetBrains Mono, monospace',
+          });
+          lbl.textContent = String(Math.round(val));
+          svg.appendChild(lbl);
+        }
+
+        // X-axis labels
+        pts.forEach((p, i) => {
+          if (pts.length <= 12 || i % 2 === 0 || i === pts.length - 1) {
+            const xLbl = el('text', {
+              x: xPos(i),
+              y: height - 10,
+              'text-anchor': 'middle',
+              fill: '#94a3b8',
+              'font-size': '10.5',
+              'font-family': 'JetBrains Mono, monospace',
+            });
+            xLbl.textContent = `R${p.runNum}`;
+            svg.appendChild(xLbl);
+          }
+        });
+
+        // Line path
+        const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${xPos(i)} ${yPos(p.wpm)}`).join(' ');
+        svg.appendChild(
+          el('path', {
+            d,
+            fill: 'none',
+            stroke: '#38bdf8',
+            'stroke-width': '2.5',
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round',
+          })
+        );
+
+        // Dots & hover/tap hit targets
+        pts.forEach((p, i) => {
+          const cx = xPos(i);
+          const cy = yPos(p.wpm);
+          const dot = el('circle', {
+            cx,
+            cy,
+            r: '4.5',
+            fill: '#090d16',
+            stroke: '#7dd3fc',
+            'stroke-width': '2.2',
+          });
+          svg.appendChild(dot);
+
+          const hit = el('circle', { cx, cy, r: '14', fill: 'transparent', class: 'cursor-pointer' });
+
+          const showTip = (evt) => {
+            dot.setAttribute('r', '6.5');
+            dot.setAttribute('fill', '#38bdf8');
+            const rect = document.getElementById('chart-container').getBoundingClientRect();
+            const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+            const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+            const left = Math.min(Math.max(12, clientX - rect.left + 12), Math.max(12, rect.width - 200));
+            const top = Math.max(10, clientY - rect.top - 64);
+
+            els.chartTooltip.innerHTML = `
+              <div class="font-mono font-semibold text-accentSoft">Run ${p.runNum} • ${p.wpm.toFixed(1)} WPM</div>
+              <div class="font-mono text-[11px] text-ink">${p.words.toLocaleString('en-US')}w in ${formatMMSS(p.seconds)}</div>
+              ${p.summary ? `<div class="mt-1 max-w-[210px] truncate text-[10px] text-muted">${escapeHtml(p.summary)}</div>` : ''}
+            `;
+            els.chartTooltip.style.left = `${left}px`;
+            els.chartTooltip.style.top = `${top}px`;
+            els.chartTooltip.classList.remove('hidden');
+          };
+
+          const hideTip = () => {
+            dot.setAttribute('r', '4.5');
+            dot.setAttribute('fill', '#090d16');
+            els.chartTooltip.classList.add('hidden');
+          };
+
+          hit.addEventListener('mouseenter', showTip);
+          hit.addEventListener('mousemove', showTip);
+          hit.addEventListener('mouseleave', hideTip);
+          hit.addEventListener('touchstart', (e) => showTip(e), { passive: true });
+          svg.appendChild(hit);
+        });
+      }
+
+      /**
+       * Render Expandable Run History List (including saved AI analysis/interpretation/actions)
+       */
+      function renderHistory() {
+        const active = getActiveSession();
+        const runs = active.runs;
+        els.historyCountLabel.textContent = `${runs.length} ${runs.length === 1 ? 'run' : 'runs'} in ${active.name}`;
+        els.runHistoryList.innerHTML = '';
+
+        if (!runs || runs.length === 0) {
+          els.runHistoryList.innerHTML =
+            '<div class="rounded-2xl border border-dashed border-slate-800 p-6 text-center text-xs text-muted">No runs in this session yet.</div>';
+          return;
+        }
+
+        const items = runs
+          .map((r, i) => ({ ...r, runNum: i + 1, wpm: getRunWpm(r) }))
+          .reverse();
+
+        items.forEach((item) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-slate-800/90 bg-voidbg/80 p-3.5 transition hover:border-sky-500/30';
+
+          const hasDiag = Boolean(item.diagnostic);
+          const diagHtml = hasDiag
+            ? `
+              <div class="mt-2.5 space-y-2 rounded-lg border border-sky-500/20 bg-panel/60 p-2.5 text-[11px]">
+                <div class="font-mono text-[10px] font-semibold text-accentSoft">${escapeHtml(item.diagnostic.source || 'Diagnostic')}</div>
+                <div><span class="font-semibold text-emerald-400">Analysis:</span> <span class="text-ink/90">${escapeHtml(item.diagnostic.analysis)}</span></div>
+                <div><span class="font-semibold text-accentSoft">Interpretation:</span> <span class="text-ink/90">${escapeHtml(item.diagnostic.interpretation)}</span></div>
+                ${
+                  Array.isArray(item.diagnostic.actions) && item.diagnostic.actions.length > 0
+                    ? `<ul class="list-disc pl-4 text-amber-200/90">${item.diagnostic.actions
+                        .map((a) => `<li>${escapeHtml(a)}</li>`)
+                        .join('')}</ul>`
+                    : ''
+                }
+              </div>
+            `
+            : '';
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-xs font-semibold text-ink">Run ${item.runNum}</span>
+                <span class="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-accentSoft">
+                  ${item.wpm.toFixed(1)} WPM
+                </span>
+                <span class="font-mono text-xs tabular-nums text-muted">
+                  ${item.words.toLocaleString('en-US')}w • ${formatMMSS(item.seconds)}
+                </span>
+              </div>
+              <div class="flex items-center gap-1">
+                <button
+                  type="button"
+                  data-toggle-detail="${item.id}"
+                  class="rounded-lg px-2 py-1 font-mono text-[11px] font-medium text-muted transition hover:bg-panel hover:text-ink"
+                  aria-expanded="false"
+                >
+                  ${hasDiag ? 'Details ▾' : 'Summary ▾'}
+                </button>
+                <button
+                  type="button"
+                  data-delete-run="${item.id}"
+                  class="rounded-lg px-2 py-1 text-[11px] font-medium text-rose-400/80 transition hover:bg-rose-950/50 hover:text-rose-300"
+                  title="Delete Run ${item.runNum}"
+                  aria-label="Delete Run ${item.runNum}"
+                >
+                  ✕
+                </button>
+              </div>
+            </div>
+            <div data-detail-panel="${item.id}" class="mt-2.5 hidden rounded-xl border border-slate-800 bg-surface p-2.5 text-xs leading-relaxed text-ink/90">
+              ${
+                item.summary && item.summary.trim()
+                  ? `<div><span class="font-mono text-[10px] uppercase text-muted">Summary:</span> ${escapeHtml(item.summary)}</div>`
+                  : '<div class="italic text-muted">No summary recorded for this run.</div>'
+              }
+              ${diagHtml}
+            </div>
+          `;
+
+          const toggleBtn = card.querySelector(`[data-toggle-detail="${item.id}"]`);
+          const panel = card.querySelector(`[data-detail-panel="${item.id}"]`);
+          toggleBtn.addEventListener('click', () => {
+            const opening = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden');
+            toggleBtn.setAttribute('aria-expanded', String(opening));
+          });
+
+          const delBtn = card.querySelector(`[data-delete-run="${item.id}"]`);
+          delBtn.addEventListener('click', async () => {
+            active.runs = active.runs.filter((r) => r.id !== item.id);
+            saveState();
+            await syncSessionToCloud(active);
+            renderAll();
+            showToast(`Removed Run ${item.runNum} from session and cloud.`, 'info');
+          });
+
+          els.runHistoryList.appendChild(card);
+        });
+      }
+
+      /**
+       * JSON & CSV Export
+       */
+      function downloadBlob(filename, content, mime) {
+        try {
+          const blob = new Blob([content], { type: mime });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          console.error('Download error:', err);
+          showToast('Export failed in this browser environment.', 'error');
+        }
+      }
+
+      function exportJSON() {
+        const active = getActiveSession();
+        const out = {
+          app: 'ChunkPace AI',
+          exportedAt: new Date().toISOString(),
+          session: {
+            id: active.id,
+            name: active.name,
+            stats: computeRunStats(active.runs),
+            runs: active.runs.map((r, i) => ({
+              run: i + 1,
+              words: r.words,
+              seconds: r.seconds,
+              timeFormatted: formatMMSS(r.seconds),
+              wpm: Number(getRunWpm(r).toFixed(2)),
+              summary: r.summary || '',
+              diagnostic: r.diagnostic || null,
+            })),
+          },
+        };
+        downloadBlob('chunkpace-ai-runs.json', JSON.stringify(out, null, 2), 'application/json');
+        showToast('Exported JSON.', 'success');
+      }
+
+      function exportCSV() {
+        const active = getActiveSession();
+        const header = ['Run', 'Words', 'Seconds', 'Time_MM_SS', 'WPM', 'Summary', 'Analysis', 'Interpretation'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const rows = active.runs.map((r, i) => [
+          i + 1,
+          r.words,
+          r.seconds,
+          formatMMSS(r.seconds),
+          getRunWpm(r).toFixed(2),
+          esc(r.summary || ''),
+          esc(r.diagnostic?.analysis || ''),
+          esc(r.diagnostic?.interpretation || ''),
+        ].join(','));
+        downloadBlob('chunkpace-ai-runs.csv', [header.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+        showToast('Exported CSV.', 'success');
+      }
+
+      function renderAll() {
+        renderSessionAndKpis();
+        refreshPassageAndGoal();
+        updateLivePacePreview();
+        updateSufficiencyHint();
+        renderChart();
+        renderHistory();
+        renderDiagnosticCards(appState.latestDiagnostic);
+      }
+
+      // --- Firestore Cloud Sync & Deletion Helpers ---
+      let cloudDb = null;
+      let cloudAuth = null;
+      let cloudUser = null;
+      let cloudAppId = 'default-app-id';
+      let cloudFns = null;
+      let cloudReady = false;
+
+      function setCloudSyncStatus(label, tone = 'muted') {
+        const badge = document.getElementById('cloud-sync-badge');
+        if (!badge) return;
+        badge.textContent = label;
+        const styles = {
+          muted: 'border-slate-700 bg-voidbg text-muted',
+          syncing: 'border-sky-400/40 bg-sky-500/10 text-accentSoft',
+          synced: 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300',
+          warn: 'border-amber-500/40 bg-amber-500/15 text-amber-300',
+        };
+        badge.className = `rounded-full border px-2.5 py-0.5 font-mono text-[10px] font-medium ${
+          styles[tone] || styles.muted
+        }`;
+      }
+
+      function getUserSessionsCollectionRef() {
+        if (!cloudReady || !cloudDb || !cloudUser || !cloudFns) return null;
+        return cloudFns.collection(
+          cloudDb,
+          'artifacts',
+          cloudAppId,
+          'users',
+          cloudUser.uid,
+          'chunkpace_sessions'
+        );
+      }
+
+      function serializeSessionForCloud(session) {
+        return {
+          id: session.id,
+          name: session.name,
+          createdAt: session.createdAt || new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+          runs: (session.runs || []).map((r) => ({
+            id: r.id,
+            words: Number(r.words) || 0,
+            seconds: Number(r.seconds) || 0,
+            wpm: Number(getRunWpm(r).toFixed(2)),
+            summary: r.summary || '',
+            diagnostic: r.diagnostic || null,
+          })),
+        };
+      }
+
+      async function syncSessionToCloud(session) {
+        const colRef = getUserSessionsCollectionRef();
+        if (!colRef || !session) return;
+        setCloudSyncStatus('Cloud: Syncing...', 'syncing');
+        try {
+          const docRef = cloudFns.doc(colRef, session.id);
+          await cloudFns.setDoc(docRef, serializeSessionForCloud(session), { merge: true });
+          setCloudSyncStatus('Cloud: Synced', 'synced');
+        } catch (err) {
+          console.error('Cloud session sync failed:', err);
+          setCloudSyncStatus('Cloud: Sync Error', 'warn');
+          showToast('Saved locally; cloud sync encountered an error.', 'error');
+        }
+      }
+
+      async function deleteSessionFromCloud(sessionId) {
+        const colRef = getUserSessionsCollectionRef();
+        if (!colRef || !sessionId) return;
+        setCloudSyncStatus('Cloud: Deleting...', 'syncing');
+        try {
+          const docRef = cloudFns.doc(colRef, sessionId);
+          await cloudFns.deleteDoc(docRef);
+          setCloudSyncStatus('Cloud: Synced', 'synced');
+        } catch (err) {
+          console.error('Cloud session delete failed:', err);
+          setCloudSyncStatus('Cloud: Sync Error', 'warn');
+          showToast('Removed locally; cloud delete encountered an error.', 'error');
+        }
+      }
+
+      async function hydrateFromCloudOnce() {
+        const colRef = getUserSessionsCollectionRef();
+        if (!colRef) return;
+        setCloudSyncStatus('Cloud: Loading...', 'syncing');
+        try {
+          const snap = await cloudFns.getDocs(colRef);
+          const cloudSessions = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && Array.isArray(data.runs)) {
+              cloudSessions.push({
+                id: data.id || docSnap.id,
+                name: data.name || 'Cloud Session',
+                createdAt: data.createdAt || new Date().toISOString(),
+                runs: data.runs,
+              });
+            }
+          });
+
+          if (cloudSessions.length > 0) {
+            cloudSessions.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)));
+            appState.sessions = cloudSessions;
+            if (!appState.sessions.some((s) => s.id === appState.activeSessionId)) {
+              appState.activeSessionId = appState.sessions[0].id;
+            }
+            const latestRuns = getActiveSession().runs;
+            const lastWithDiag = [...latestRuns].reverse().find((r) => r.diagnostic);
+            if (lastWithDiag) {
+              appState.latestDiagnostic = lastWithDiag.diagnostic;
+            }
+            saveState();
+            renderAll();
+          } else {
+            await syncSessionToCloud(getActiveSession());
+          }
+          setCloudSyncStatus('Cloud: Connected', 'synced');
+        } catch (err) {
+          console.error('Failed to load from cloud:', err);
+          setCloudSyncStatus('Cloud: Offline / Local', 'warn');
+        }
+      }
+
+      async function initCloudPersistence() {
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+            setCloudSyncStatus('Local Storage Only', 'muted');
+            return;
+          }
+          const firebaseConfig =
+            typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (!firebaseConfig || !firebaseConfig.apiKey) {
+            setCloudSyncStatus('Local Storage Only', 'muted');
+            return;
+          }
+
+          cloudAppId =
+            typeof __app_id !== 'undefined' && __app_id ? String(__app_id) : 'default-app-id';
+
+          const [appMod, authMod, fsMod] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js'),
+          ]);
+
+          const app = appMod.initializeApp(firebaseConfig);
+          cloudAuth = authMod.getAuth(app);
+          cloudDb = fsMod.getFirestore(app);
+          cloudFns = {
+            collection: fsMod.collection,
+            doc: fsMod.doc,
+            setDoc: fsMod.setDoc,
+            getDoc: fsMod.getDoc,
+            getDocs: fsMod.getDocs,
+            deleteDoc: fsMod.deleteDoc,
+          };
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await authMod.signInWithCustomToken(cloudAuth, __initial_auth_token);
+          } else {
+            await authMod.signInAnonymously(cloudAuth);
+          }
+
+          cloudUser = cloudAuth.currentUser;
+          if (!cloudUser) {
+            setCloudSyncStatus('Local Storage Only', 'muted');
+            return;
+          }
+
+          cloudReady = true;
+          await hydrateFromCloudOnce();
+        } catch (err) {
+          console.warn('Cloud initialization skipped/fallback to local:', err);
+          setCloudSyncStatus('Local Storage Only', 'muted');
+        }
+      }
+
+      function bindEvents() {
+        try {
+          const savedKey = localStorage.getItem(KEY_STORAGE_NAME);
+          if (savedKey) {
+            els.inputGeminiKey.value = savedKey;
+            els.checkboxRememberKey.checked = true;
+          }
+        } catch (_) {}
+
+        els.checkboxRememberKey.addEventListener('change', () => {
+          try {
+            if (els.checkboxRememberKey.checked && els.inputGeminiKey.value.trim()) {
+              localStorage.setItem(KEY_STORAGE_NAME, els.inputGeminiKey.value.trim());
+            } else {
+              localStorage.removeItem(KEY_STORAGE_NAME);
+            }
+          } catch (_) {}
+        });
+
+        els.inputGeminiKey.addEventListener('input', () => {
+          if (els.checkboxRememberKey.checked) {
+            try {
+              localStorage.setItem(KEY_STORAGE_NAME, els.inputGeminiKey.value.trim());
+            } catch (_) {}
+          }
+        });
+
+        // Session switcher & creator
+        els.sessionSelect.addEventListener('change', () => {
+          appState.activeSessionId = els.sessionSelect.value;
+          const active = getActiveSession();
+          const lastWithDiag = [...active.runs].reverse().find((r) => r.diagnostic);
+          appState.latestDiagnostic = lastWithDiag ? lastWithDiag.diagnostic : null;
+          resetDraftRunState({ clearDiagnostic: false });
+          saveState();
+          renderAll();
+        });
+
+        els.compareSessionSelect.addEventListener('change', () => {
+          appState.compareSessionId = els.compareSessionSelect.value;
+          saveState();
+          renderSessionAndKpis();
+        });
+
+        els.btnNewSession.addEventListener('click', () => {
+          els.renameSessionForm.classList.add('hidden');
+          els.renameSessionForm.classList.remove('flex');
+          els.newSessionForm.classList.remove('hidden');
+          els.newSessionForm.classList.add('flex');
+          els.inputNewSessionName.value = `Session ${appState.sessions.length + 1}`;
+          els.inputNewSessionName.focus();
+          els.inputNewSessionName.select();
+        });
+
+        els.btnCancelNewSession.addEventListener('click', () => {
+          els.newSessionForm.classList.add('hidden');
+          els.newSessionForm.classList.remove('flex');
+        });
+
+        els.btnConfirmNewSession.addEventListener('click', async () => {
+          const name = els.inputNewSessionName.value.trim() || `Session ${appState.sessions.length + 1}`;
+          const newSess = {
+            id: `session-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            name,
+            createdAt: new Date().toISOString(),
+            runs: [],
+          };
+          appState.compareSessionId = appState.activeSessionId;
+          appState.sessions.push(newSess);
+          appState.activeSessionId = newSess.id;
+          appState.latestDiagnostic = null;
+          saveState();
+          await syncSessionToCloud(newSess);
+          els.newSessionForm.classList.add('hidden');
+          els.newSessionForm.classList.remove('flex');
+          renderAll();
+          showToast(`Created session "${name}".`, 'success');
+        });
+
+        // Rename active session
+        els.btnRenameSession.addEventListener('click', () => {
+          const active = getActiveSession();
+          els.newSessionForm.classList.add('hidden');
+          els.newSessionForm.classList.remove('flex');
+          els.renameSessionForm.classList.remove('hidden');
+          els.renameSessionForm.classList.add('flex');
+          els.inputRenameSessionName.value = active.name;
+          els.inputRenameSessionName.focus();
+          els.inputRenameSessionName.select();
+        });
+
+        els.btnCancelRenameSession.addEventListener('click', () => {
+          els.renameSessionForm.classList.add('hidden');
+          els.renameSessionForm.classList.remove('flex');
+        });
+
+        els.btnConfirmRenameSession.addEventListener('click', async () => {
+          const active = getActiveSession();
+          const nextName = els.inputRenameSessionName.value.trim();
+          if (!nextName) {
+            showToast('Please enter a session name.', 'error');
+            els.inputRenameSessionName.focus();
+            return;
+          }
+          active.name = nextName;
+          saveState();
+          await syncSessionToCloud(active);
+          els.renameSessionForm.classList.add('hidden');
+          els.renameSessionForm.classList.remove('flex');
+          renderAll();
+          showToast(`Renamed session to "${nextName}".`, 'success');
+        });
+
+        els.inputRenameSessionName.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            els.btnConfirmRenameSession.click();
+          } else if (e.key === 'Escape') {
+            els.btnCancelRenameSession.click();
+          }
+        });
+
+        // Delete active session with two-step confirmation
+        els.btnDeleteSession.addEventListener('click', async () => {
+          const active = getActiveSession();
+          if (!deleteSessionPending) {
+            deleteSessionPending = true;
+            els.btnDeleteSession.textContent = 'Confirm Delete?';
+            els.btnDeleteSession.className =
+              'rounded-xl border border-rose-500 bg-rose-700 px-3 py-2 text-xs font-semibold text-white transition';
+            showToast(`Click "Confirm Delete?" within 4 seconds to delete "${active.name}".`, 'error');
+            deleteSessionTimer = setTimeout(() => {
+              deleteSessionPending = false;
+              els.btnDeleteSession.textContent = 'Delete Session';
+              els.btnDeleteSession.className =
+                'rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/60 hover:bg-rose-950/50 focus:outline-none focus:ring-2 focus:ring-rose-500/40';
+            }, 4000);
+            return;
+          }
+
+          clearTimeout(deleteSessionTimer);
+          deleteSessionPending = false;
+          els.btnDeleteSession.textContent = 'Delete Session';
+          els.btnDeleteSession.className =
+            'rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/60 hover:bg-rose-950/50 focus:outline-none focus:ring-2 focus:ring-rose-500/40';
+
+          const deletedId = active.id;
+          const deletedName = active.name;
+          appState.sessions = appState.sessions.filter((s) => s.id !== deletedId);
+
+          await deleteSessionFromCloud(deletedId);
+
+          if (appState.sessions.length === 0) {
+            const fallbackSess = {
+              id: 'session-1',
+              name: 'Session 1',
+              createdAt: new Date().toISOString(),
+              runs: [],
+            };
+            appState.sessions = [fallbackSess];
+            appState.activeSessionId = fallbackSess.id;
+            appState.compareSessionId = '';
+            appState.latestDiagnostic = null;
+            saveState();
+            await syncSessionToCloud(fallbackSess);
+          } else {
+            appState.activeSessionId = appState.sessions[appState.sessions.length - 1].id;
+            if (appState.compareSessionId === deletedId) {
+              appState.compareSessionId = '';
+            }
+            const nextActive = getActiveSession();
+            const lastWithDiag = [...nextActive.runs].reverse().find((r) => r.diagnostic);
+            appState.latestDiagnostic = lastWithDiag ? lastWithDiag.diagnostic : null;
+            saveState();
+          }
+
+          renderAll();
+          showToast(`Deleted session "${deletedName}" from app and cloud.`, 'info');
+        });
+
+        // Passage input
+        els.passageInput.addEventListener('input', () => {
+          refreshPassageAndGoal();
+          updateLivePacePreview();
+          updateSufficiencyHint();
+        });
+
+        // Stopwatch buttons
+        els.btnSwStart.addEventListener('click', () => {
+          if (paceVoiceEnabled) unlockMobileSpeechEngine();
+          startTimer();
+        });
+        els.btnSwPause.addEventListener('click', pauseTimer);
+        els.btnSwStopLog.addEventListener('click', stopAndPromptSummary);
+        els.btnSwReset.addEventListener('click', resetTimerRun);
+
+        // Dedicated Reading Space buttons & keyboard shortcuts
+        els.btnOpenReader.addEventListener('click', openReadingSpace);
+        els.btnCloseReader.addEventListener('click', closeReadingSpace);
+        els.btnReaderStart.addEventListener('click', () => {
+          if (paceVoiceEnabled) unlockMobileSpeechEngine();
+          startTimer();
+        });
+        els.btnReaderPause.addEventListener('click', pauseTimer);
+        els.btnReaderStopLog.addEventListener('click', stopAndPromptSummary);
+        els.btnReaderReset.addEventListener('click', resetTimerRun);
+
+        els.btnPaceGuideToggle.addEventListener('click', () => {
+          paceGuideEnabled = !paceGuideEnabled;
+          syncPaceGuideButtons();
+          if (paceGuideEnabled) {
+            const { goal } = computeHistoricalGoal(paceWordTokens.length);
+            if (swRunning) {
+              startPaceGuideIfActive();
+            } else if (paceWordTokens.length > 0) {
+              highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+            }
+            showToast(`Pace Guide ON (~${goal.goalWpm.toFixed(0)} WPM human cadence). Press Start to pace.`, 'info');
+          } else {
+            stopPaceGuideLoop({ clearHighlight: true });
+            showToast('Pace Guide turned off.', 'info');
+          }
+        });
+
+        els.btnPaceVoiceToggle.addEventListener('click', () => {
+          if (!('speechSynthesis' in window)) {
+            showToast('Voice narration is not supported in this browser.', 'error');
+            return;
+          }
+          paceVoiceEnabled = !paceVoiceEnabled;
+          if (paceVoiceEnabled) {
+            unlockMobileSpeechEngine();
+            if (!paceGuideEnabled) {
+              paceGuideEnabled = true;
+            }
+          }
+          syncPaceGuideButtons();
+          if (paceVoiceEnabled && swRunning) {
+            startPaceGuideIfActive();
+          } else if (!paceVoiceEnabled) {
+            stopSpeechSynthesis();
+          }
+          showToast(
+            paceVoiceEnabled
+              ? 'Voice narration ON (turn up media volume on phone).'
+              : 'Voice narration OFF.',
+            'info'
+          );
+        });
+
+        els.btnReaderFontInc.addEventListener('click', () => {
+          readerFontStep = Math.min(3, readerFontStep + 1);
+          applyReaderTypography();
+        });
+
+        els.btnReaderFontDec.addEventListener('click', () => {
+          readerFontStep = Math.max(0, readerFontStep - 1);
+          applyReaderTypography();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && els.readingSpaceModal && !els.readingSpaceModal.classList.contains('hidden')) {
+            closeReadingSpace();
+          }
+        });
+
+        // Manual word count & time inputs
+        els.inputWordCount.addEventListener('input', () => {
+          refreshPassageAndGoal();
+          updateLivePacePreview();
+        });
+
+        els.inputTimeMmss.addEventListener('input', () => {
+          updateLivePacePreview();
+        });
+
+        els.inputSummary.addEventListener('input', () => {
+          updateSufficiencyHint();
+        });
+
+        // Form submit: log run & analyze
+        els.logRunForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+
+          const passageText = els.passageInput.value.trim();
+          const passageWords = extractWords(passageText).length;
+          const typedWords = parseInt(els.inputWordCount.value, 10);
+          const words = typedWords > 0 ? typedWords : passageWords;
+
+          const parsedSec = parseMMSS(els.inputTimeMmss.value);
+          const seconds = parsedSec !== null && parsedSec > 0 ? parsedSec : swSeconds > 0 ? swSeconds : 0;
+
+          if (!words || words <= 0) {
+            showToast('Enter a valid word count or paste a passage first.', 'error');
+            els.inputWordCount.focus();
+            return;
+          }
+
+          if (!seconds || seconds <= 0) {
+            showToast('Run the stopwatch or enter elapsed time (MM:SS) first.', 'error');
+            els.inputTimeMmss.focus();
+            return;
+          }
+
+          if (swRunning) {
+            pauseTimer();
+          }
+
+          const active = getActiveSession();
+          const { goal } = computeHistoricalGoal(words);
+          const wpm = words / (seconds / 60);
+          const summary = els.inputSummary.value.trim();
+          const summaryWords = extractWords(summary).length;
+
+          const sufficiency = evaluateDataSufficiency({
+            totalRunsAfterThis: active.runs.length + 1,
+            summaryWords,
+            passageWords,
+          });
+
+          const apiKey = els.inputGeminiKey.value.trim();
+          const useAi = els.toggleAnalyzeAi.checked && Boolean(apiKey);
+
+          els.btnSubmitRun.disabled = true;
+          els.btnSubmitRun.textContent = useAi ? 'Analyzing with Gemini...' : 'Logging Run...';
+
+          let diagnostic = null;
+          try {
+            if (useAi && sufficiency.sufficient) {
+              try {
+                diagnostic = await fetchGeminiDiagnostic({
+                  apiKey,
+                  model: els.selectGeminiModel.value,
+                  sessionName: active.name,
+                  wpm,
+                  goalWpm: goal.goalWpm,
+                  words,
+                  seconds,
+                  summary,
+                  passageText,
+                });
+              } catch (aiErr) {
+                console.warn('Gemini fallback to local heuristic:', aiErr);
+                diagnostic = buildLocalDiagnostic({
+                  wpm,
+                  goalWpm: goal.goalWpm,
+                  words,
+                  seconds,
+                  summary,
+                  passageText,
+                  sufficiency,
+                });
+                diagnostic.source = 'Local Heuristic (AI Fallback)';
+              }
+            } else {
+              diagnostic = buildLocalDiagnostic({
+                wpm,
+                goalWpm: goal.goalWpm,
+                words,
+                seconds,
+                summary,
+                passageText,
+                sufficiency,
+              });
+            }
+
+            const newRun = {
+              id: `run-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              words,
+              seconds,
+              summary,
+              diagnostic,
+              createdAt: new Date().toISOString(),
+            };
+
+            active.runs.push(newRun);
+            appState.latestDiagnostic = diagnostic;
+            saveState();
+            await syncSessionToCloud(active);
+
+            // Reset timer for next run while preserving latest diagnostic display
+            swSeconds = 0;
+            paceWordIndex = 0;
+            syncStopwatchDisplays();
+            els.inputTimeMmss.value = '';
+            els.inputSummary.value = '';
+
+            renderAll();
+            showToast(`Logged Run ${active.runs.length} at ${wpm.toFixed(1)} WPM.`, 'success');
+          } finally {
+            els.btnSubmitRun.disabled = false;
+            els.btnSubmitRun.textContent = 'Log Run & Analyze';
+          }
+        });
+
+        // Clear all runs in active session (two-step confirmation)
+        els.btnClearAll.addEventListener('click', async () => {
+          const active = getActiveSession();
+          if (active.runs.length === 0) {
+            showToast('Active session has no runs to clear.', 'info');
+            return;
+          }
+          if (!clearStepPending) {
+            clearStepPending = true;
+            els.btnClearAll.textContent = 'Confirm Clear Runs?';
+            els.btnClearAll.className =
+              'rounded-xl border border-rose-500 bg-rose-700 px-3 py-2 text-xs font-semibold text-white transition';
+            showToast(`Click "Confirm Clear Runs?" within 4 seconds to clear all runs in "${active.name}".`, 'error');
+            clearStepTimer = setTimeout(() => {
+              clearStepPending = false;
+              els.btnClearAll.textContent = 'Clear All Runs';
+              els.btnClearAll.className =
+                'rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/60 hover:bg-rose-950/50 focus:outline-none focus:ring-2 focus:ring-rose-500/40';
+            }, 4000);
+            return;
+          }
+
+          clearTimeout(clearStepTimer);
+          clearStepPending = false;
+          els.btnClearAll.textContent = 'Clear All Runs';
+          els.btnClearAll.className =
+            'rounded-xl border border-rose-500/30 bg-rose-950/30 px-3 py-2 text-xs font-medium text-rose-300 transition hover:border-rose-400/60 hover:bg-rose-950/50 focus:outline-none focus:ring-2 focus:ring-rose-500/40';
+
+          active.runs = [];
+          appState.latestDiagnostic = null;
+          saveState();
+          await syncSessionToCloud(active);
+          renderAll();
+          showToast(`Cleared all runs in "${active.name}".`, 'info');
+        });
+
+        // Export & Toast close
+        els.btnExportJson.addEventListener('click', exportJSON);
+        els.btnExportCsv.addEventListener('click', exportCSV);
+        els.statusToastClose.addEventListener('click', () => {
+          els.statusToast.classList.add('hidden');
+        });
+
+        // PWA Install prompt & Service Worker registration
+        let deferredInstallPrompt = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredInstallPrompt = e;
+          if (els.btnInstallPwa) {
+            els.btnInstallPwa.classList.remove('hidden');
+          }
+        });
+
+        if (els.btnInstallPwa) {
+          els.btnInstallPwa.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            els.btnInstallPwa.classList.add('hidden');
+          });
+        }
+
+        if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service worker registration skipped:', err);
+          });
+        }
+      }
+
+      // Bootstrap application
+      bindEvents();
+      renderAll();
+      initCloudPersistence();
+    })();
+  </script>
+</body>
+</html>
+```r gap-2">
             <label for="compare-session-select" class="whitespace-nowrap font-mono text-[11px] text-muted">
               Compare vs:
             </label>
