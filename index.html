@@ -72,6 +72,13 @@
       line-height: 1.75;
     }
 
+    /* Prevent mobile browsers (Android Chrome) from scroll-anchoring to active Pace Guide words */
+    #reading-space-scroll,
+    #reading-space-content,
+    #reading-space-content * {
+      overflow-anchor: none !important;
+    }
+
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -1502,20 +1509,20 @@
 
         if (idx < 0 || idx >= paceWordTokens.length) return;
         const currentEl = els.readingSpaceContent.querySelector(`[data-pace-word="${idx}"]`);
+      function highlightPaceWord(idx) {
+        if (!els.readingSpaceContent) return;
+        const prev = els.readingSpaceContent.querySelectorAll('[data-pace-active="true"]');
+        prev.forEach((el) => {
+          el.removeAttribute('data-pace-active');
+          el.classList.remove('bg-sky-400/25', 'text-accentSoft');
+        });
+
+        if (idx < 0 || idx >= paceWordTokens.length) return;
+        const currentEl = els.readingSpaceContent.querySelector(`[data-pace-word="${idx}"]`);
         if (!currentEl) return;
 
         currentEl.setAttribute('data-pace-active', 'true');
-        currentEl.classList.add('bg-sky-400/25', 'text-accentSoft', 'ring-1', 'ring-sky-400/40');
-
-        if (scrollIntoView && els.readingSpaceScroll) {
-          const containerRect = els.readingSpaceScroll.getBoundingClientRect();
-          const wordRect = currentEl.getBoundingClientRect();
-          const upperSafe = containerRect.top + containerRect.height * 0.22;
-          const lowerSafe = containerRect.top + containerRect.height * 0.68;
-          if (wordRect.top < upperSafe || wordRect.bottom > lowerSafe) {
-            currentEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
+        currentEl.classList.add('bg-sky-400/25', 'text-accentSoft');
       }
 
       function stopSpeechSynthesis() {
@@ -1565,7 +1572,7 @@
         }
         stopSpeechSynthesis();
         if (clearHighlight) {
-          highlightPaceWord(-1, { scrollIntoView: false });
+          highlightPaceWord(-1);
         }
       }
 
@@ -1627,7 +1634,7 @@
         // Sync visual highlight to sentence start when Android skips word-level onboundary
         if (paceWordIndex < chunk.startWordIdx || paceWordIndex > chunk.endWordIdx) {
           paceWordIndex = chunk.startWordIdx;
-          highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+          highlightPaceWord(paceWordIndex);
         }
 
         utter.onboundary = (event) => {
@@ -1637,7 +1644,7 @@
             const wordOffset = prefix ? prefix.split(/\s+/).length : 0;
             const targetIdx = Math.min(chunk.endWordIdx, chunk.startWordIdx + wordOffset);
             paceWordIndex = targetIdx;
-            highlightPaceWord(targetIdx, { scrollIntoView: false });
+            highlightPaceWord(targetIdx);
           }
         };
 
@@ -1648,7 +1655,7 @@
             speakNextSentenceChunk(sessionToken, targetWpm);
           } else {
             paceWordIndex = paceWordTokens.length;
-            highlightPaceWord(-1, { scrollIntoView: false });
+            highlightPaceWord(-1);
           }
         };
 
@@ -1694,12 +1701,12 @@
         if (!paceWordTokens.length) return;
 
         if (paceWordIndex >= paceWordTokens.length) {
-          highlightPaceWord(-1, { scrollIntoView: false });
+          highlightPaceWord(-1);
           return;
         }
 
         const currentToken = paceWordTokens[paceWordIndex];
-        highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+        highlightPaceWord(paceWordIndex);
 
         const effectiveWords = paceWordTokens.length;
         const { goal } = computeHistoricalGoal(effectiveWords);
@@ -2689,7 +2696,7 @@
             if (swRunning) {
               startPaceGuideIfActive();
             } else if (paceWordTokens.length > 0) {
-              highlightPaceWord(paceWordIndex, { scrollIntoView: false });
+              highlightPaceWord(paceWordIndex);
             }
             showToast(`Pace Guide ON (~${goal.goalWpm.toFixed(0)} WPM human cadence). Press Start to pace.`, 'info');
           } else {
