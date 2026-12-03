@@ -303,7 +303,14 @@
               </p>
             </div>
             <div class="flex flex-col items-end gap-1.5">
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center justify-end gap-2">
+                <button
+                  id="btn-open-reader"
+                  type="button"
+                  class="rounded-xl border border-sky-400/40 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-accentSoft transition hover:bg-sky-500/25 focus:outline-none focus:ring-2 focus:ring-sky-400/40"
+                >
+                  Open Reading Space
+                </button>
                 <span class="font-mono text-[11px] text-muted">Words:</span>
                 <span id="passage-word-count" class="rounded-lg border border-slate-700 bg-voidbg px-2.5 py-1 font-mono text-sm font-semibold tabular-nums text-ink">0</span>
               </div>
@@ -653,6 +660,111 @@
     </div>
   </main>
 
+  <!-- Dedicated Distraction-Free Reading Space Modal -->
+  <div
+    id="reading-space-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reading-space-title"
+    class="fixed inset-0 z-40 hidden flex-col bg-voidbg/98 backdrop-blur-md"
+  >
+    <!-- Persistent Top Timer & Reader Controls Bar -->
+    <div class="sticky top-0 z-10 border-b border-sky-500/20 bg-surface/95 px-4 py-3 shadow-lg backdrop-blur-md sm:px-6">
+      <div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span
+            id="reader-stopwatch-display"
+            class="rounded-xl border border-slate-700 bg-voidbg px-3 py-1.5 font-mono text-xl font-bold tabular-nums text-ink sm:text-2xl"
+          >
+            00:00
+          </span>
+          <button
+            id="btn-reader-start"
+            type="button"
+            class="rounded-xl bg-emerald-400 px-3 py-2 text-xs font-semibold text-voidbg transition hover:bg-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400/50"
+          >
+            Start
+          </button>
+          <button
+            id="btn-reader-pause"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-panel px-3 py-2 text-xs font-semibold text-ink transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500/40"
+          >
+            Pause
+          </button>
+          <button
+            id="btn-reader-stop-log"
+            type="button"
+            class="rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-voidbg transition hover:bg-accentSoft focus:outline-none focus:ring-2 focus:ring-sky-400/50"
+          >
+            Stop &amp; Summarize
+          </button>
+          <button
+            id="btn-reader-reset"
+            type="button"
+            class="rounded-xl border border-amber-500/35 bg-amber-950/25 px-2.5 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-950/45 focus:outline-none focus:ring-2 focus:ring-amber-400/40"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="hidden items-center gap-2 rounded-xl border border-slate-800 bg-voidbg px-2.5 py-1.5 font-mono text-[11px] text-muted sm:flex">
+            <span id="reader-word-badge">0w</span>
+            <span>•</span>
+            <span id="reader-goal-badge" class="text-accentSoft">Goal: —</span>
+          </div>
+
+          <!-- Font Size Controls -->
+          <div class="flex items-center rounded-xl border border-slate-700 bg-voidbg p-0.5" role="group" aria-label="Reading text size">
+            <button
+              id="btn-reader-font-dec"
+              type="button"
+              class="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink"
+              title="Smaller text"
+            >
+              A-
+            </button>
+            <button
+              id="btn-reader-font-inc"
+              type="button"
+              class="rounded-lg px-2.5 py-1 font-mono text-xs font-semibold text-muted transition hover:bg-panel hover:text-ink"
+              title="Larger text"
+            >
+              A+
+            </button>
+          </div>
+
+          <button
+            id="btn-close-reader"
+            type="button"
+            class="rounded-xl border border-slate-700 bg-panel px-3 py-2 text-xs font-semibold text-ink transition hover:border-sky-400/50 hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500/30"
+          >
+            Close Reader
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scrollable Reading Canvas -->
+    <div id="reading-space-scroll" class="flex-1 overflow-y-auto px-4 py-8 sm:px-8 sm:py-12">
+      <article class="mx-auto max-w-3xl">
+        <header class="mb-6 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <h2 id="reading-space-title" class="font-mono text-xs font-semibold uppercase tracking-wider text-accentSoft">
+            Focused Reading Space
+          </h2>
+          <span class="font-mono text-[11px] text-muted">
+            Press Esc to exit • Timer stays synced
+          </span>
+        </header>
+        <div
+          id="reading-space-content"
+          class="prose-font space-y-5 text-lg text-ink sm:text-xl"
+        ></div>
+      </article>
+    </div>
+  </div>
+
   <script>
     /**
      * ChunkPace AI
@@ -740,6 +852,7 @@
       let swSeconds = 0;
       let swRunning = false;
       let swInterval = null;
+      let readerFontStep = 1; // 0: base, 1: lg/xl, 2: xl/2xl, 3: 2xl/3xl
 
       let toastTimer = null;
       let clearStepPending = false;
@@ -775,6 +888,20 @@
         passageInput: document.getElementById('passage-input'),
         passageWordCount: document.getElementById('passage-word-count'),
         targetBlockBadge: document.getElementById('target-block-badge'),
+        btnOpenReader: document.getElementById('btn-open-reader'),
+        readingSpaceModal: document.getElementById('reading-space-modal'),
+        readingSpaceScroll: document.getElementById('reading-space-scroll'),
+        readingSpaceContent: document.getElementById('reading-space-content'),
+        readerStopwatchDisplay: document.getElementById('reader-stopwatch-display'),
+        btnReaderStart: document.getElementById('btn-reader-start'),
+        btnReaderPause: document.getElementById('btn-reader-pause'),
+        btnReaderStopLog: document.getElementById('btn-reader-stop-log'),
+        btnReaderReset: document.getElementById('btn-reader-reset'),
+        readerWordBadge: document.getElementById('reader-word-badge'),
+        readerGoalBadge: document.getElementById('reader-goal-badge'),
+        btnReaderFontDec: document.getElementById('btn-reader-font-dec'),
+        btnReaderFontInc: document.getElementById('btn-reader-font-inc'),
+        btnCloseReader: document.getElementById('btn-close-reader'),
         goalWpmReadout: document.getElementById('goal-wpm-readout'),
         goalWpmBasis: document.getElementById('goal-wpm-basis'),
         goalTimeReadout: document.getElementById('goal-time-readout'),
@@ -1383,6 +1510,15 @@
         els.goalTimeBasis.textContent =
           effectiveWords > 0 ? `For ${effectiveWords.toLocaleString('en-US')} words` : 'Paste or enter words';
 
+        if (els.readerWordBadge) {
+          els.readerWordBadge.textContent = `${count.toLocaleString('en-US')}w`;
+        }
+        if (els.readerGoalBadge) {
+          els.readerGoalBadge.textContent = goal.targetSeconds
+            ? `Target: ${formatMMSS(goal.targetSeconds)} (${goal.goalWpm.toFixed(0)} WPM)`
+            : `Goal: ${goal.goalWpm.toFixed(0)} WPM`;
+        }
+
         if (count > 0) {
           els.complexitySentLen.textContent = `${metrics.avgSentenceLength}w`;
           els.complexityLongWord.textContent = `Long words: ${metrics.longWordRatio}%`;
@@ -1397,6 +1533,80 @@
       }
 
       /**
+       * Dedicated Reading Space Controls & Rendering
+       */
+      function syncStopwatchDisplays() {
+        const formatted = formatMMSS(swSeconds);
+        els.stopwatchDisplay.textContent = formatted;
+        if (els.readerStopwatchDisplay) {
+          els.readerStopwatchDisplay.textContent = formatted;
+        }
+        const startLabel = swRunning ? 'Running' : swSeconds > 0 ? 'Resume' : 'Start';
+        if (els.btnSwStart) {
+          els.btnSwStart.textContent = startLabel;
+        }
+        if (els.btnReaderStart) {
+          els.btnReaderStart.textContent = startLabel;
+        }
+      }
+
+      function applyReaderTypography() {
+        if (!els.readingSpaceContent) return;
+        const sizeClasses = [
+          'prose-font space-y-5 text-base leading-relaxed text-ink sm:text-lg',
+          'prose-font space-y-5 text-lg leading-relaxed text-ink sm:text-xl',
+          'prose-font space-y-6 text-xl leading-relaxed text-ink sm:text-2xl',
+          'prose-font space-y-6 text-2xl leading-relaxed text-ink sm:text-3xl',
+        ];
+        els.readingSpaceContent.className = sizeClasses[readerFontStep] || sizeClasses[1];
+      }
+
+      function renderReadingSpaceContent() {
+        if (!els.readingSpaceContent) return;
+        const raw = els.passageInput.value || '';
+        const paragraphs = raw
+          .split(/\r?\n\s*\r?\n|\r?\n/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+
+        if (paragraphs.length === 0) {
+          els.readingSpaceContent.innerHTML =
+            '<p class="italic text-muted">No passage pasted yet. Close the reader and paste your passage in Section 1.</p>';
+          return;
+        }
+
+        els.readingSpaceContent.innerHTML = paragraphs
+          .map((p) => `<p class="tracking-[0.005em] text-ink/95">${escapeHtml(p)}</p>`)
+          .join('');
+      }
+
+      function openReadingSpace() {
+        const text = els.passageInput.value.trim();
+        if (!text) {
+          showToast('Paste a reading passage first to open the Reading Space.', 'info');
+          els.passageInput.focus();
+          return;
+        }
+        renderReadingSpaceContent();
+        applyReaderTypography();
+        refreshPassageAndGoal();
+        syncStopwatchDisplays();
+        els.readingSpaceModal.classList.remove('hidden');
+        els.readingSpaceModal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+        if (els.readingSpaceScroll) {
+          els.readingSpaceScroll.scrollTop = 0;
+        }
+      }
+
+      function closeReadingSpace() {
+        if (!els.readingSpaceModal) return;
+        els.readingSpaceModal.classList.add('hidden');
+        els.readingSpaceModal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      /**
        * Stopwatch Controls
        */
       function resetDraftRunState({ clearDiagnostic = true } = {}) {
@@ -1406,7 +1616,7 @@
           swInterval = null;
         }
         swSeconds = 0;
-        els.stopwatchDisplay.textContent = '00:00';
+        syncStopwatchDisplays();
         els.inputTimeMmss.value = '';
         els.inputSummary.value = '';
         if (clearDiagnostic) {
@@ -1424,10 +1634,11 @@
           resetDraftRunState({ clearDiagnostic: true });
         }
         swRunning = true;
+        syncStopwatchDisplays();
         if (swInterval) clearInterval(swInterval);
         swInterval = setInterval(() => {
           swSeconds += 1;
-          els.stopwatchDisplay.textContent = formatMMSS(swSeconds);
+          syncStopwatchDisplays();
           updateLivePacePreview();
         }, 1000);
       }
@@ -1438,6 +1649,7 @@
           clearInterval(swInterval);
           swInterval = null;
         }
+        syncStopwatchDisplays();
         if (swSeconds > 0) {
           els.inputTimeMmss.value = formatMMSS(swSeconds);
         }
@@ -1451,6 +1663,7 @@
 
       function stopAndPromptSummary() {
         pauseTimer();
+        closeReadingSpace();
         if (swSeconds > 0) {
           els.inputTimeMmss.value = formatMMSS(swSeconds);
         } else if (!parseMMSS(els.inputTimeMmss.value)) {
@@ -2288,6 +2501,29 @@
         els.btnSwStopLog.addEventListener('click', stopAndPromptSummary);
         els.btnSwReset.addEventListener('click', resetTimerRun);
 
+        // Dedicated Reading Space buttons & keyboard shortcuts
+        els.btnOpenReader.addEventListener('click', openReadingSpace);
+        els.btnCloseReader.addEventListener('click', closeReadingSpace);
+        els.btnReaderStart.addEventListener('click', startTimer);
+        els.btnReaderPause.addEventListener('click', pauseTimer);
+        els.btnReaderStopLog.addEventListener('click', stopAndPromptSummary);
+        els.btnReaderReset.addEventListener('click', resetTimerRun);
+
+        els.btnReaderFontInc.addEventListener('click', () => {
+          readerFontStep = Math.min(3, readerFontStep + 1);
+          applyReaderTypography();
+        });
+        els.btnReaderFontDec.addEventListener('click', () => {
+          readerFontStep = Math.max(0, readerFontStep - 1);
+          applyReaderTypography();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !els.readingSpaceModal.classList.contains('hidden')) {
+            closeReadingSpace();
+          }
+        });
+
         els.inputWordCount.addEventListener('input', () => {
           updateLivePacePreview();
           updateSufficiencyHint();
@@ -2411,7 +2647,7 @@
 
           pauseTimer();
           swSeconds = 0;
-          els.stopwatchDisplay.textContent = '00:00';
+          syncStopwatchDisplays();
           els.inputWordCount.value = '';
           els.inputTimeMmss.value = '';
           els.inputSummary.value = '';
