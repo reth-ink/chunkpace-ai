@@ -3,7 +3,7 @@
  * Caches core app shell assets for fast repeat loads and offline resilience
  * when served over HTTP/HTTPS, while passing API/cloud requests through cleanly.
  */
-const CACHE_NAME = 'chunkpace-ai-shell-v4';
+const CACHE_NAME = 'chunkpace-ai-shell-v5';
 const SHELL_ASSETS = [
   './',
   './index.html',
